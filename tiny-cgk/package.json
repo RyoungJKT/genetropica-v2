@@ -1,0 +1,16 @@
+{
+	"name": "tiny-cgk",
+	"version": "0.1.0",
+	"description": "A tiny live model of Jakarta's Soekarno-Hatta airport.",
+	"private": true,
+	"type": "module",
+	"license": "MIT",
+	"engines": {
+		"node": ">=18"
+	},
+	"scripts": {
+		"start": "node server.mjs",
+		"build:map": "python3 scripts/build_map.py",
+		"test": "node test/handover.mjs && node test/sim-stats.mjs 120 2026-11-30T03:00:00Z"
+	}
+}
