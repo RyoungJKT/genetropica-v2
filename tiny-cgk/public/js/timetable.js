@@ -98,9 +98,9 @@ function buildDay(day) {
 			const international = AIRPORTS[from][1] !== 'ID';
 			const wide = TYPES[type].cls === 'wide';
 			// How long on the ground: a quick turn for the domestic shuttles, hours for a long-haul widebody.
-			let ground = cargo ? 80 + rng() * 100 : wide ? (international ? 95 + rng() * 110 : 60 + rng() * 45) : international ? 50 + rng() * 40 : 35 + rng() * 40;
+			let ground = cargo ? 80 + rng() * 100 : wide ? (international ? 95 + rng() * 110 : 60 + rng() * 45) : international ? 60 + rng() * 50 : 45 + rng() * 50;
 			// Some aircraft sit out a few hours between flights, which keeps the aprons furnished.
-			if (!cargo && !wide && rng() < 0.3) ground += 60 + rng() * 150;
+			if (!cargo && !wide && rng() < 0.42) ground += 60 + rng() * 180;
 			let to = rng() < 0.62 ? from : pick(rng, op.routes);
 			if (AIRPORTS[to][2] > 330 && !wide) to = from;
 			if (TYPES[type].cls === 'prop' && AIRPORTS[to][2] > 100) to = from;

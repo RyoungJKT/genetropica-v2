@@ -101,6 +101,18 @@
 		<div id="tv-caption" hidden></div>
 		<footer id="credit">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · <span id="feed-state">connecting…</span></footer>
 
+		<script>
+			// If the map cannot start (a file missing, a very old browser), say so instead of waiting for ever.
+			(() => {
+				const fail = (reason) => {
+					const cover = document.getElementById('welcome');
+					if (!cover || cover.classList.contains('gone')) return;
+					document.getElementById('welcome-note').textContent = `The map could not start: ${reason}`;
+				};
+				window.addEventListener('error', (e) => fail(e.message || 'a script failed to load'), true);
+				window.addEventListener('unhandledrejection', (e) => fail(e.reason?.message || String(e.reason)));
+			})();
+		</script>
 		<script type="module" src="js/main.js"></script>
 	</body>
 </html>
