@@ -6,6 +6,7 @@ import { LiveFeed, departing, onFinal } from './live.js';
 import { Scene } from './scene.js';
 import { Sim } from './sim.js';
 import { Sky, flowFor, readWeather } from './sky.js';
+import { Traffic } from './traffic.js';
 import { Trains } from './trains.js';
 import { Panel } from './ui.js';
 import { View } from './view.js';
@@ -27,6 +28,7 @@ const live = new LiveFeed(data.meta);
 const sky = new Sky(data.meta.clip, data.meta.rot);
 const scene = new Scene(view, sim, live, data.meta.clip);
 const trains = new Trains(data, view);
+const traffic = new Traffic(data, view);
 scene.setPlaces(data);
 
 const app = {
@@ -155,7 +157,8 @@ view.ongrab = (kind) => {
 	if (kind !== 'zoom') app.setFollow(false);
 };
 window.addEventListener('keydown', (e) => {
-	if (e.target instanceof HTMLInputElement) return;
+	// Typing in the search field is not for the map; a ticked box still lets Escape and the arrows through.
+	if (e.target instanceof HTMLInputElement && e.target.type !== 'checkbox') return;
 	if (e.key === 'Escape') {
 		if (app.tv) app.setTv(false);
 		else app.select(null);
@@ -229,6 +232,7 @@ function frame(nowPerf) {
 	}
 	trains.update(now);
 	sky.update(now, dt);
+	traffic.update(now, dt * clockRate, sky);
 
 	// A selection that has left the map lets go.
 	if (app.selected && !(sim.flights.has(app.selected.id) || live.aircraft.has(app.selected.hex))) {
@@ -248,14 +252,17 @@ function frame(nowPerf) {
 	view.drawBase();
 	view.screenSpace();
 	scene.collect();
+	traffic.draw(ctx);
 	trains.draw(ctx, sky.night);
 	scene.drawRoute(ctx, app.selected);
 	scene.drawShadows(ctx);
 	scene.drawAircraft(ctx, false, t);
+	traffic.drawKites(ctx, t);
 	sky.drawShadows(ctx, view);
 	sky.drawTint(ctx, view);
 	view.drawLights(sky.night);
 	view.screenSpace();
+	traffic.drawLamps(ctx, sky.night);
 	trains.drawLamps(ctx, sky.night);
 	scene.drawLamps(ctx, false, t, sky.night);
 	sky.drawHaze(ctx, view);
