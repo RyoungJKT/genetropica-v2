@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+		<title>Tiny CGK</title>
+		<meta name="description" content="A tiny live model of Jakarta's Soekarno-Hatta airport: flights land, taxi to their gates and take off under the monsoon sky." />
+		<meta name="theme-color" content="#f4f6f7" />
+		<link rel="icon" href="favicon.svg" type="image/svg+xml" />
+		<link rel="modulepreload" href="js/main.js" />
+		<link rel="preload" href="data/map.json" as="fetch" crossorigin />
+		<link rel="stylesheet" href="style.css" />
+	</head>
+	<body>
+		<canvas id="map" aria-label="Map of Soekarno-Hatta airport with aircraft"></canvas>
+
+		<div id="welcome">
+			<div>
+				<svg viewBox="0 0 64 64" width="56" height="56" aria-hidden="true"><path d="M58 30c0 2-3 3-6 3H40L27 52h-6l7-19H16l-5 6H6l3-9-3-9h5l5 6h12L21 8h6l13 19h12c3 0 6 1 6 3z" fill="currentColor" /></svg>
+				<p>Selamat datang di <b>Tiny CGK</b></p>
+				<small id="welcome-note">Clearing the clouds over Soekarno–Hatta…</small>
+			</div>
+		</div>
+
+		<aside id="panel" data-view="home" aria-label="Airport and aircraft">
+			<header id="panel-head">
+				<button id="back" class="icon" type="button" aria-label="Back to the airport" hidden>
+					<svg viewBox="0 0 18 18" aria-hidden="true"><polyline points="11 14.5 5.5 9 11 3.5" /></svg>
+				</button>
+				<h1 id="title">Tiny CGK</h1>
+				<span id="clock" title="Local time at the airport (WIB)"></span>
+				<button id="follow" class="icon" type="button" aria-label="Follow this aircraft" aria-pressed="false" hidden>
+					<svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="2.6" class="dot" /><path d="M2.5 6.5v-2a2 2 0 0 1 2-2h2M11.5 2.5h2a2 2 0 0 1 2 2v2M15.5 11.5v2a2 2 0 0 1-2 2h-2M6.5 15.5h-2a2 2 0 0 1-2-2v-2" /></svg>
+				</button>
+				<button id="search-open" class="icon" type="button" aria-label="Search flights" aria-expanded="false">
+					<svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="7.75" cy="7.75" r="4.75" /><path d="M11.25 11.25 15 15" /></svg>
+				</button>
+				<button id="collapse" class="icon" type="button" aria-label="Hide the panel" aria-expanded="true">
+					<svg viewBox="0 0 18 18" aria-hidden="true"><polyline points="4.5 11 9 6.5 13.5 11" /></svg>
+				</button>
+			</header>
+
+			<div id="panel-body">
+				<div id="search-row" hidden>
+					<input id="search" type="search" placeholder="Flight, callsign or registration" aria-label="Flight number, callsign or registration" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="search" />
+					<p id="search-miss" role="status" hidden></p>
+				</div>
+
+				<section id="home">
+					<p class="lede">A small live model of Jakarta’s Soekarno–Hatta. Tap any aircraft to see where it is going.</p>
+					<dl id="now">
+						<div><dt>Weather</dt><dd id="now-wx">–</dd></div>
+						<div><dt>Landing</dt><dd id="now-land">–</dd></div>
+						<div><dt>Departing</dt><dd id="now-dep">–</dd></div>
+						<div><dt>On the move</dt><dd id="now-count">–</dd></div>
+					</dl>
+					<div class="tabs" role="tablist">
+						<button role="tab" data-tab="arr" aria-selected="true">Arrivals</button>
+						<button role="tab" data-tab="dep" aria-selected="false">Departures</button>
+						<button role="tab" data-tab="radar" aria-selected="false">Radar<span id="radar-badge"></span></button>
+						<button role="tab" data-tab="about" aria-selected="false">About</button>
+					</div>
+					<div id="tab-arr" class="tab" role="tabpanel"><ol class="board" id="board-arr"></ol></div>
+					<div id="tab-dep" class="tab" role="tabpanel" hidden><ol class="board" id="board-dep"></ol></div>
+					<div id="tab-radar" class="tab" role="tabpanel" hidden>
+						<canvas id="scope" width="536" height="360" aria-label="Aircraft tracked by ADS-B within 40 nautical miles"></canvas>
+						<p id="radar-note" class="note"></p>
+						<ol class="board" id="radar-list"></ol>
+					</div>
+					<div id="tab-about" class="tab" role="tabpanel" hidden>
+						<p><b>What is real.</b> Aircraft with a green lamp <i class="lamp"></i> are real, tracked through the ADS-B receivers of <a href="https://adsb.fi" target="_blank" rel="noopener">adsb.fi</a>. The weather is the airport’s latest METAR, and the runway direction follows the wind. Day and night keep Jakarta’s time.</p>
+						<p><b>What is modelled.</b> Few open receivers hear the ground at Soekarno–Hatta, so the rest of the traffic is a model: invented flights by the airlines that really fly here, on their routes, from their terminals, on the airport’s real taxiways. The Kalayang skytrain and the airport train run to a timetable, not to live positions.</p>
+						<label class="switch"><input id="toggle-model" type="checkbox" checked /> Show modelled traffic</label>
+						<label class="switch"><input id="toggle-tv" type="checkbox" /> TV mode: follow the action</label>
+						<p class="credits">Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors. Aircraft: <a href="https://adsb.fi" target="_blank" rel="noopener">adsb.fi</a>, <a href="https://adsb.lol" target="_blank" rel="noopener">adsb.lol</a>. Weather: aviationweather.gov. Inspired by Eliot Hertenstein’s <a href="https://tinysfo.com" target="_blank" rel="noopener">Tiny SFO</a>. Not for navigation, and not affiliated with the airport or any airline.</p>
+					</div>
+				</section>
+
+				<section id="plane" hidden>
+					<div id="plane-art"><canvas id="plane-canvas" width="560" height="220"></canvas><span id="plane-badge"></span></div>
+					<p id="plane-airline"></p>
+					<div id="plane-route">
+						<div><b id="route-from">–</b><span id="route-from-name"></span></div>
+						<svg viewBox="0 0 40 12" aria-hidden="true"><path d="M1 6h36M32 2l5 4-5 4" /></svg>
+						<div><b id="route-to">–</b><span id="route-to-name"></span></div>
+					</div>
+					<p id="plane-status"></p>
+					<dl id="plane-details"></dl>
+					<p id="plane-source" class="note"></p>
+				</section>
+			</div>
+		</aside>
+
+		<div id="controls" role="group" aria-label="Map controls">
+			<button id="zoom-in" type="button" aria-label="Zoom in"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M9 4v10M4 9h10" /></svg></button>
+			<button id="zoom-out" type="button" aria-label="Zoom out"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 9h10" /></svg></button>
+			<button id="go-home" type="button" aria-label="Show the whole airport"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 8.5 9 3l6 5.5M5 7.5V15h8V7.5" /></svg></button>
+			<div id="compass" title="North"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l3.6 9H8.4z" class="n" /><path d="M12 21l3.6-9H8.4z" class="s" /></svg></div>
+		</div>
+
+		<div id="tv-caption" hidden></div>
+		<footer id="credit">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · <span id="feed-state">connecting…</span></footer>
+
+		<script type="module" src="js/main.js"></script>
+	</body>
+</html>
