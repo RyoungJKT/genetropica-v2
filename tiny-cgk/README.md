@@ -39,6 +39,8 @@ or *Tracked in · modelled*):
 - **Hand-over**: a real arrival that the receivers lose on final is picked up by the model where it was
   last heard, landed on the runway it was lined up with, and taxied to a stand under its real callsign.
 - **Trains**: the Kalayang skytrain and the airport train run to a timetable, not to live positions.
+- **Scenery**: cars, taxis, buses and motorbikes on the main roads, and kites over the kampungs on a dry
+  afternoon.
 
 Open the page as static files (no server) and the live feeds are simply absent: the model still runs,
 with typical weather.
@@ -62,6 +64,7 @@ public/
   js/data.js            airlines, liveries, fleets, routes
   js/sky.js             sun, cloud bank, cloud shadows, rain, haze
   js/trains.js          Kalayang and the airport train
+  js/traffic.js         road traffic (keeping left) and kites: scenery
   js/scene.js, js/ui.js what is drawn each frame; the panel
 test/                   headless checks of the model (node test/sim-stats.mjs, node test/handover.mjs)
 ```

@@ -411,6 +411,11 @@ def build(nodes, ways, rels):
             rec = {"k": k, "p": flat(simplify(pts, 0.8 if k in "mpst" else 1.2))}
             if t.get("bridge") in ("yes", "viaduct"):
                 rec["b"] = 1
+            # One-way carriageways, for the cars: 1 along the way, -1 against it.
+            if t.get("oneway") == "-1":
+                rec["o"] = -1
+            elif t.get("oneway") == "yes" or t.get("junction") == "roundabout" or (hw.startswith("motorway") and t.get("oneway") != "no"):
+                rec["o"] = 1
             if k == "v" and on_airfield(pts[len(pts) // 2]):
                 rec["a"] = 1  # airside or landside service road inside the fence
             roads.append(rec)

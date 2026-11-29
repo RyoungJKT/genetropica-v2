@@ -30,7 +30,8 @@ export class Scene {
 			places.push({ text: r.hi, x: r.b[0] + ux * 95, y: r.b[1] + uy * 95, min: 0.085, max: 0.75, chip: true });
 		}
 		for (const st of map.stations) {
-			places.push({ text: st.k === 'l' ? `Kalayang ${st.n}` : 'Stasiun Bandara', x: st.x, y: st.y - 16, min: 0.8, max: 9, size: 10.5, weight: 600, track: 0.2, soft: true });
+			const name = st.n.replace('Bandara Soekarno-Hatta', 'Stasiun Bandara');
+			places.push({ text: st.k === 'l' ? `Kalayang ${name}` : 'Kereta Bandara', x: st.x, y: st.y - (st.k === 'l' ? 16 : 52), min: 0.8, max: 9, size: 10.5, weight: 600, track: 0.2, soft: true });
 		}
 		const centre = (list) => (list.length ? [list.reduce((a, p) => a + p[0], 0) / list.length, list.reduce((a, p) => a + p[1], 0) / list.length] : null);
 		const hangars = centre(map.buildings.filter((b) => b.k === 'hangar').map((b) => [b.p[0] / 10, b.p[1] / 10]));
