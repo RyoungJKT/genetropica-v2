@@ -7,10 +7,13 @@
     "dev": "vite",
     "build": "tsc -b && vite build && node scripts/assemble-site.mjs",
     "lint": "eslint .",
-    "preview": "vite preview",
+    "preview": "node scripts/preview-site.mjs",
     "test": "vitest run"
   },
   "dependencies": {
+    "@fontsource-variable/dm-sans": "^5.3.1",
+    "@fontsource-variable/newsreader": "^5.3.1",
+    "@fontsource/ibm-plex-mono": "^5.3.2",
     "@react-spring/three": "^10.1.0",
     "@react-three/drei": "^10.7.7",
     "@react-three/fiber": "^9.6.1",

@@ -1,127 +1,415 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useEffectEvent, useRef, useState, type CSSProperties } from 'react'
 import { useMd, useMdTraj } from '../../data/api'
-import { MdScene } from './MdScene'
-import { DURATION_NS } from '../../lib/mdMotion'
-import { trajReadout } from '../../lib/mdTraj'
 import { useT } from '../../i18n'
+import { createDynamics, type DynamicsScene } from '../../three/dynamics/scene'
+import { Readout } from './Readout'
 
-const DRUGS = ['celecoxib', 'methotrexate', 'dasabuvir'] as const
-type Drug = (typeof DRUGS)[number]
-const LABEL: Record<Drug, string> = { celecoxib: 'Celecoxib', methotrexate: 'Methotrexate', dasabuvir: 'Dasabuvir' }
-const ACCENT: Record<Drug, string> = { celecoxib: '#1F5740', methotrexate: '#A8492B', dasabuvir: '#A8742C' }
-const SPEED_NS_PER_SEC = 12 // about 4 s for a full 50 ns pass
-
-function prefersReducedMotion(): boolean {
-  return typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+const drugs = {
+  celecoxib: ['Celecoxib', '#1859ad'],
+  methotrexate: ['Methotrexate', '#00867f'],
+  dasabuvir: ['Dasabuvir', '#c75925'],
+}
+type Drug = keyof typeof drugs
+const icons = {
+  minus: 'M4 12h16',
+  plus: 'M4 12h16M12 4v16',
+  reset: 'M4 10a8.5 8.5 0 1 1 1 7M4 4v6h6',
+  path: 'M3 17C4 6 14 20 14 11S20 4 21 4 M3 15a2 2 0 1 0 .01 4 2 2 0 0 0-.01-4',
+  back: 'M5 5v14 M19 5l-11 7 11 7z',
+  next: 'M19 5v14 M5 5l11 7-11 7z',
+  play: 'M7 4.5l12 7.5L7 19.5z',
+  pause: 'M6 5h4v14H6zM14 5h4v14h-4z',
+  full: 'M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6',
+  exit: 'M9 3v6H3M21 9h-6V3M15 21v-6h6M3 15h6v6',
+}
+function Tool({
+  icon,
+  label,
+  act,
+  disabled,
+  active,
+}: {
+  icon: keyof typeof icons
+  label: string
+  act: () => void
+  disabled?: boolean
+  active?: boolean
+}) {
+  const filled = icon === 'play' || icon === 'pause'
+  return (
+    <button
+      type="button"
+      className={'md-tool md-' + icon}
+      title={label}
+      aria-label={label}
+      onClick={act}
+      disabled={disabled}
+      aria-pressed={active}
+    >
+      <svg
+        viewBox="0 0 24 24"
+        width={20}
+        height={20}
+        stroke={filled ? 'none' : 'currentColor'}
+        fill={filled ? 'currentColor' : 'none'}
+        strokeWidth="1.7"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+      >
+        <path d={icons[icon]} />
+      </svg>
+    </button>
+  )
 }
 
-export function MdAnimator({ onTime }: { onTime?: (tNs: number) => void }) {
+function initialMotion() {
+  return !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+}
+export function MdAnimator({ onProgress }: { onProgress: (fraction: number) => void }) {
   const { t } = useT()
   const md = useMd()
-  const reduced = prefersReducedMotion()
-  const isMobile = typeof window !== 'undefined' && window.innerWidth < 760
   const [drug, setDrug] = useState<Drug>('celecoxib')
-  const traj = useMdTraj(drug)
-  const [playing, setPlaying] = useState(!reduced)
-  const [tNs, setTNs] = useState(reduced ? DURATION_NS * 0.5 : 0)
-  const tNsRef = useRef(tNs)
-  const rafRef = useRef(0)
-  const lastTs = useRef(0)
-  const lastEmit = useRef(-1)
-
-  useEffect(() => {
-    tNsRef.current = tNs
-    if (onTime && Math.abs(tNs - lastEmit.current) >= 0.5) {
-      lastEmit.current = tNs
-      onTime(tNs)
-    }
-  }, [tNs, onTime])
-
-  useEffect(() => {
-    if (!playing) return
-    lastTs.current = 0
-    const step = (ts: number) => {
-      if (!lastTs.current) lastTs.current = ts
-      const dt = (ts - lastTs.current) / 1000
-      lastTs.current = ts
-      setTNs((prev) => {
-        const next = prev + dt * SPEED_NS_PER_SEC
-        return next >= DURATION_NS ? 0 : next
-      })
-      rafRef.current = requestAnimationFrame(step)
-    }
-    rafRef.current = requestAnimationFrame(step)
-    return () => cancelAnimationFrame(rafRef.current)
-  }, [playing])
-
+  const run = useMdTraj(drug)
+  const data = run.data
   const series = md.data?.series[drug]
-  if (!md.data || !series) {
-    return (
-      <div className="mono" style={{ height: 360, display: 'grid', placeItems: 'center', color: 'var(--ink-faint)' }}>
-        {t('Loading simulation...')}
-      </div>
-    )
+  const last = (data?.frames ?? 201) - 1,
+    dt = data?.dt_ns ?? 0.25
+  const [playing, setPlaying] = useState(initialMotion)
+  const [frame, setFrame] = useState(() => (initialMotion() ? 0 : 100))
+  const [speed, setSpeed] = useState(1)
+  const [follow, setFollow] = useState(false)
+  const [path, setPath] = useState(true)
+  const [full, setFull] = useState(false)
+  const [lost, setLost] = useState(false)
+  const [attempt, setAttempt] = useState(0)
+  const stage = useRef<HTMLDivElement>(null),
+    canvas = useRef<HTMLCanvasElement>(null)
+  const scale = useRef<HTMLSpanElement>(null),
+    lens = useRef<HTMLButtonElement>(null)
+  const leader = useRef<SVGLineElement>(null),
+    magnification = useRef<HTMLElement>(null)
+  const scene = useRef<DynamicsScene | null>(null)
+  const ready = !!(series && data)
+  const failed = md.isError || run.isError
+  const at = (frame * dt).toFixed(2)
+  function move(index: number) {
+    const next = Math.min(last, Math.max(0, index))
+    setPlaying(false)
+    setFrame(next)
+    onProgress(next / last)
+    scene.current?.play(false)
+    scene.current?.seek(next)
   }
-  const readout = traj.data ? trajReadout(traj.data, tNs) : null
+  function toggle() {
+    if (!ready || lost) return
+    if (!playing && frame === last) move(0)
+    setPlaying(!playing)
+  }
+  function reset() {
+    setFollow(false)
+    scene.current?.reset()
+  }
+  const resetFromCanvas = useEffectEvent(reset)
+  const toggleFromCanvas = useEffectEvent(toggle)
+  const showFrame = useEffectEvent((i: number) => {
+    setFrame(i)
+    onProgress(i / last)
+  })
+  const resumeFrame = useEffectEvent(() => frame)
+  useEffect(() => {
+    if (!canvas.current || !scale.current || !lens.current || !leader.current || !magnification.current)
+      return
+    try {
+      scene.current = createDynamics(
+        canvas.current,
+        {
+          scale: scale.current,
+          lens: lens.current,
+          leader: leader.current,
+          magnification: magnification.current,
+        },
+        {
+          frame: (i) => showFrame(i),
+          done: () => setPlaying(false),
+          lost: setLost,
+          reset: () => resetFromCanvas(),
+          toggle: () => toggleFromCanvas(),
+        },
+      )
+    } catch {
+      const id = requestAnimationFrame(() => setLost(true))
+      return () => cancelAnimationFrame(id)
+    }
+    return () => {
+      scene.current?.dispose()
+      scene.current = null
+    }
+  }, [attempt])
+  useEffect(() => {
+    if (!data || !series) return
+    scene.current?.load(data, series, resumeFrame())
+    return () => scene.current?.unload()
+  }, [data, series, attempt])
+  useEffect(() => scene.current?.play(playing), [playing, attempt])
+  useEffect(() => scene.current?.rate(speed), [speed, attempt])
+  useEffect(() => scene.current?.follow(follow), [follow, attempt])
+  useEffect(() => scene.current?.path(path), [path, attempt])
+  useEffect(() => {
+    function change() {
+      setFull(document.fullscreenElement === stage.current)
+    }
+    function escape(e: KeyboardEvent) {
+      if (e.key === 'Escape' && !document.fullscreenElement) setFull(false)
+    }
+    document.addEventListener('fullscreenchange', change)
+    document.addEventListener('keydown', escape)
+    return () => {
+      document.removeEventListener('fullscreenchange', change)
+      document.removeEventListener('keydown', escape)
+    }
+  }, [])
+  async function expand() {
+    if (full) {
+      if (document.fullscreenElement) await document.exitFullscreen()
+      setFull(false)
+    } else {
+      if (document.fullscreenEnabled && stage.current?.requestFullscreen) {
+        try {
+          await stage.current.requestFullscreen()
+          return
+        } catch {
+          /* Use the available viewport in embedded browsers. */
+        }
+      }
+      setFull(true)
+    }
+  }
 
   return (
-    <div style={{ marginTop: 18, border: '1px solid var(--line)', borderRadius: 16, overflow: 'hidden', background: 'var(--paper)' }}>
-      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', padding: '12px 14px', borderBottom: '1px solid var(--line)' }}>
-        {DRUGS.map((d) => (
-          <button
-            key={d}
-            onClick={() => setDrug(d)}
-            style={{
-              fontFamily: 'var(--mono)', fontSize: 11, letterSpacing: '.04em', textTransform: 'uppercase',
-              padding: '6px 12px', borderRadius: 999, cursor: 'pointer',
-              border: `1px solid ${drug === d ? ACCENT[d] : 'var(--line)'}`,
-              background: drug === d ? ACCENT[d] : 'transparent',
-              color: drug === d ? '#fff' : 'var(--ink-soft)',
-            }}
-          >
-            {LABEL[d]}
-          </button>
-        ))}
-      </div>
-
-      <div style={{ position: 'relative', height: isMobile ? 300 : 420, background: 'radial-gradient(circle at 50% 38%, var(--paper-2), var(--paper))' }}>
-        {traj.data ? (
-          <MdScene traj={traj.data} series={series} tNsRef={tNsRef} accent={ACCENT[drug]} />
-        ) : (
-          <div className="mono" style={{ height: '100%', display: 'grid', placeItems: 'center', color: 'var(--ink-faint)', fontSize: 12 }}>
-            {traj.isError ? t('Could not load the trajectory.') : t('Loading simulation...')}
+    <div className="trajectory" style={{ '--run': drugs[drug][1] } as CSSProperties}>
+      <div className="trajectory-view">
+        <div className="trajectory-options">
+          {(Object.keys(drugs) as Drug[]).map((d) => (
+            <button
+              key={d}
+              type="button"
+              aria-pressed={drug === d}
+              onClick={() => {
+                if (d === drug) return
+                setDrug(d)
+                setFollow(false)
+                if (playing) {
+                  setFrame(0)
+                  onProgress(0)
+                }
+              }}
+            >
+              <i style={{ background: drugs[d][1] }} />
+              {drugs[d][0]}
+            </button>
+          ))}
+          <span>NS5 · 5CCV</span>
+        </div>
+        <div className="md-stage" data-full={full || undefined} ref={stage}>
+          <div className="md-viewport" data-pending={!ready || lost || undefined}>
+            <canvas
+              key={attempt}
+              ref={canvas}
+              tabIndex={0}
+              role="img"
+              aria-label={
+                drugs[drug][0] +
+                ' · NS5. ' +
+                t(
+                  '3D model. Drag or use arrow keys to rotate. Use plus and minus to zoom. Home resets the view.',
+                )
+              }
+            />
+            <svg className="md-leader" width="100%" height="100%" aria-hidden="true">
+              <line ref={leader} />
+            </svg>
+            <button
+              type="button"
+              className="md-lens"
+              ref={lens}
+              title={t('Follow drug')}
+              aria-label={t('Follow drug') + ' · ' + drugs[drug][0]}
+              onClick={() => setFollow(true)}
+            >
+              <span>
+                {drugs[drug][0]} <b ref={magnification} />
+              </span>
+            </button>
+            <span className="md-scale" ref={scale} />
+            {full && data && (
+              <div className="md-full-data">
+                <b>{drugs[drug][0]}</b>
+                <span>
+                  {t('Minimum distance')} {data.min_dist[frame].toFixed(2)} Å
+                </span>
+                <span>
+                  {t('H-bonds')} {data.hbonds[frame].length}
+                </span>
+              </div>
+            )}
+            <div className="md-views">
+              <button
+                type="button"
+                aria-pressed={!follow}
+                onClick={() => {
+                  if (!follow) reset()
+                  setFollow(false)
+                }}
+              >
+                {t('Overview')}
+              </button>
+              <button type="button" aria-pressed={follow} onClick={() => setFollow(true)}>
+                {t('Follow drug')}
+              </button>
+            </div>
+            <div className="md-tools">
+              {!follow && (
+                <Tool icon="path" active={path} label={t('Show recent path')} act={() => setPath(!path)} />
+              )}
+              <Tool icon="minus" label={t('Zoom out')} act={() => scene.current?.zoom(1 / 1.25)} />
+              <Tool icon="plus" label={t('Zoom in')} act={() => scene.current?.zoom(1.25)} />
+              <Tool icon="reset" label={t('Reset view')} act={reset} />
+            </div>
+            <span className="md-hint">
+              {follow ? t('Cutaway view') : t('Drag to rotate · Scroll or pinch to zoom')}
+            </span>
+            {(!ready || lost) && (
+              <div className="md-status" role="status">
+                {lost
+                  ? t('This device could not display the 3D model. Check that WebGL is enabled.')
+                  : failed
+                    ? t('Could not load the trajectory.')
+                    : t('Loading simulation...')}
+                {(failed || lost) && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (lost) {
+                        setLost(false)
+                        setAttempt((n) => n + 1)
+                      }
+                      if (run.isError) void run.refetch()
+                      if (md.isError) void md.refetch()
+                    }}
+                  >
+                    {t('Retry')}
+                  </button>
+                )}
+              </div>
+            )}
           </div>
-        )}
-        {readout && (
-          <div style={{ position: 'absolute', left: 14, bottom: 12, fontFamily: 'var(--mono)', fontSize: 11, color: 'var(--ink-soft)', lineHeight: 1.5, background: 'color-mix(in srgb, var(--paper) 72%, transparent)', borderRadius: 8, padding: '6px 10px', pointerEvents: 'none' }}>
-            <div>t = {readout.tNs.toFixed(1)} ns</div>
-            <div>{t('min dist')} = {readout.distance.toFixed(1)} A</div>
-            <div>{t('H-bonds')} = {readout.hbonds} &nbsp; {t('contacts')} = {readout.ncontacts}</div>
+          <div className="md-transport">
+            <div className="md-playback">
+              <Tool
+                icon="back"
+                label={t('Previous frame')}
+                disabled={!ready || frame === 0}
+                act={() => move(frame - 1)}
+              />
+              <Tool
+                icon={playing ? 'pause' : 'play'}
+                label={playing ? t('Pause') : frame === last ? t('Replay') : t('Play')}
+                act={toggle}
+                disabled={!ready || lost}
+              />
+              <Tool
+                icon="next"
+                label={t('Next frame')}
+                disabled={!ready || frame === last}
+                act={() => move(frame + 1)}
+              />
+            </div>
+            <span className="md-clock">
+              {at}
+              <span> / {last * dt}</span> ns
+            </span>
+            <input
+              className="md-timeline"
+              type="range"
+              min={0}
+              max={last * dt}
+              step={dt}
+              value={frame * dt}
+              style={{ '--progress': (frame * 100) / last + '%' } as CSSProperties}
+              disabled={!ready}
+              aria-label={t('Scrub simulation time')}
+              aria-valuetext={at + ' ns'}
+              onChange={(e) => move(Math.round(+e.target.value / dt))}
+            />
+            <label className="md-speed" title={t('Playback speed')}>
+              <select
+                aria-label={t('Playback speed')}
+                value={speed}
+                onChange={(e) => setSpeed(+e.target.value)}
+              >
+                {[0.25, 0.5, 1, 2, 4].map((x) => (
+                  <option key={x} value={x}>
+                    {x}×
+                  </option>
+                ))}
+              </select>
+            </label>
+            <Tool
+              icon={full ? 'exit' : 'full'}
+              label={t(full ? 'Exit full screen' : 'Full screen')}
+              act={expand}
+            />
           </div>
-        )}
+        </div>
+        <div className="md-key">
+          <span>
+            <i />
+            NS5
+          </span>
+          <span>
+            <i />
+            {t('Drug')}
+          </span>
+          <span>
+            <i />
+            {t('Contact residue')}
+          </span>
+          <span>
+            <i />
+            {t('H-bonds on pause')}
+          </span>
+        </div>
+        <details>
+          <summary>{t('How to read the model')}</summary>
+          <p>
+            {t(
+              'The blue ribbon follows 849 recorded backbone positions in dengue NS5 (5CCV, chain A). Helices and arrows use the starting structure. Lighter shades indicate greater motion within this run. Orange marks residues in contact.',
+            )}
+          </p>
+          <p>
+            {t(
+              'The inset magnifies the same drug. Carbon is gold, oxygen red, nitrogen blue, sulfur yellow and fluorine green. Hydrogen atoms and water are hidden. Follow drug cuts away foreground ribbon to reveal the molecule.',
+            )}
+          </p>
+          <p>
+            {t(
+              'Each run contains 201 snapshots, 0.25 ns apart. Playback smooths the motion between them. The clock and measurements use the nearest snapshot. Pause to see the saved coordinates and any recorded hydrogen bonds in pink.',
+            )}
+          </p>
+          <p>
+            {t(
+              'The distance and contact counts include hidden atoms. First contact is the earliest snapshot with at least one atom pair within 4.5 Å. A single contact can be brief.',
+            )}
+          </p>
+          <p>
+            {t(
+              'At 1×, one second plays one nanosecond. The trail connects the last three nanoseconds of saved drug positions. A break means the display switched to another copy of the repeating simulation box.',
+            )}
+          </p>
+        </details>
       </div>
-
-      <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 14px', borderTop: '1px solid var(--line)' }}>
-        <button
-          onClick={() => setPlaying((p) => !p)}
-          style={{ fontFamily: 'var(--mono)', fontSize: 12, padding: '6px 14px', borderRadius: 8, border: '1px solid var(--line)', background: 'var(--paper-2)', cursor: 'pointer', color: 'var(--ink)' }}
-        >
-          {playing ? t('Pause') : t('Play')}
-        </button>
-        <input
-          type="range" min={0} max={DURATION_NS} step={0.25} value={tNs}
-          onChange={(e) => { setPlaying(false); setTNs(parseFloat(e.target.value)) }}
-          aria-label={t('Scrub simulation time')}
-          style={{ flex: 1, accentColor: ACCENT[drug] }}
-        />
-        <span style={{ fontFamily: 'var(--mono)', fontSize: 11, color: 'var(--ink-faint)', minWidth: 70, textAlign: 'right' }}>
-          {tNs.toFixed(1)} / {DURATION_NS} ns
-        </span>
-      </div>
-
-      <p style={{ fontSize: 12, color: 'var(--ink-faint)', lineHeight: 1.55, margin: 0, padding: '0 14px 14px' }}>
-        {t('The real simulation, replayed. The ribbon is the actual NS5 backbone (5CCV chain A, 849 residues) and the drug is drawn atom by atom where the simulation put it, every 0.25 ns across the 50 ns run; motion between those snapshots is smoothed. The protein is held still so you can watch the drug move relative to it, and the faint line is its path so far. Darker ribbon means a more rigid residue in this run. Residues touching the drug light up in its colour, and dashed blue lines are hydrogen bonds. Hydrogen atoms are hidden. Drag to rotate, scroll to zoom.')}
-      </p>
+      {data && <Readout data={data} frame={frame} seek={move} />}
     </div>
   )
 }

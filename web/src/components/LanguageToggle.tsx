@@ -1,49 +1,29 @@
-import { useT, type Locale } from '../i18n'
-
-const OPTIONS: [Locale, string, string][] = [
-  ['en', 'EN', 'English'],
-  ['id', 'ID', 'Bahasa Indonesia'],
-]
+import { useT } from '../i18n'
 
 export function LanguageToggle() {
   const { loc, setLoc, t } = useT()
   return (
-    <div
-      role="group"
-      aria-label={t('Language')}
-      style={{
-        display: 'inline-flex',
-        border: '1px solid var(--line)',
-        borderRadius: 100,
-        overflow: 'hidden',
-        fontFamily: 'var(--mono)',
-        fontSize: 10.5,
-        letterSpacing: '.06em',
-        textTransform: 'uppercase',
-      }}
-    >
-      {OPTIONS.map(([code, short, full]) => (
-        <button
-          key={code}
-          type="button"
-          lang={code}
-          onClick={() => setLoc(code)}
-          aria-pressed={loc === code}
-          title={full}
-          style={{
-            padding: '8px 13px',
-            border: 0,
-            cursor: 'pointer',
-            font: 'inherit',
-            letterSpacing: 'inherit',
-            textTransform: 'inherit',
-            color: loc === code ? 'var(--paper)' : 'var(--ink-faint)',
-            background: loc === code ? 'var(--green)' : 'transparent',
-          }}
-        >
-          {short}
-        </button>
-      ))}
+    <div className="locales" role="group" aria-label={t('Language')}>
+      <svg
+        width="16"
+        height="16"
+        viewBox="0 0 20 20"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.35"
+        aria-hidden
+      >
+        <circle cx="10" cy="10" r="8.4" />
+        <ellipse cx="10" cy="10" rx="3.9" ry="8.4" />
+        <path d="M2 10h16" />
+      </svg>
+      <button lang="en" title="English" onClick={() => setLoc('en')} aria-pressed={loc === 'en'}>
+        EN
+      </button>
+      <span />
+      <button lang="id" title="Bahasa Indonesia" onClick={() => setLoc('id')} aria-pressed={loc === 'id'}>
+        ID
+      </button>
     </div>
   )
 }

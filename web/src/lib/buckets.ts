@@ -7,12 +7,12 @@ export interface Bucket {
 }
 
 export const BUCKETS: Record<string, Bucket> = {
-  nucleoside: { key: 'nucleoside', label: 'Nucleoside / polymerase blockers', color: '#2E7D5B' },
-  hcvdaa: { key: 'hcvdaa', label: 'HCV direct-acting antivirals', color: '#A8492B' },
-  protease: { key: 'protease', label: 'HIV protease inhibitors', color: '#A8742C' },
-  dengue: { key: 'dengue', label: 'Published dengue leads', color: '#2C6E6B' },
-  repurpose: { key: 'repurpose', label: 'Other repurposing leads', color: '#5B5470' },
-  control: { key: 'control', label: 'Controls / negatives', color: '#8A8273' },
+  nucleoside: { key: 'nucleoside', label: 'Nucleoside / polymerase blockers', color: '#1859ac' },
+  hcvdaa: { key: 'hcvdaa', label: 'HCV direct-acting antivirals', color: '#cf5728' },
+  protease: { key: 'protease', label: 'HIV protease inhibitors', color: '#a57613' },
+  dengue: { key: 'dengue', label: 'Published dengue leads', color: '#00888c' },
+  repurpose: { key: 'repurpose', label: 'Other repurposing leads', color: '#7261a7' },
+  control: { key: 'control', label: 'Controls / negatives', color: '#526374' },
 }
 
 const CAT2BUCKET: Record<string, string> = {

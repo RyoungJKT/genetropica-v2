@@ -1,0 +1,310 @@
+/* The navigation is shared by the film, article and research tools. */
+:root {
+  --mast-h: 84px;
+  --track: clamp(20px, 2.55vw, 44px);
+}
+html {
+  scroll-padding-top: var(--mast-h);
+}
+body {
+  letter-spacing: -0.01em;
+}
+body:has(dialog[open]) {
+  overflow: hidden;
+}
+.skip {
+  z-index: 90;
+}
+.masthead {
+  border: 0;
+  color: white;
+  background: var(--night);
+  isolation: isolate;
+}
+.masthead.study-head {
+  position: fixed;
+  inset: 0 0 auto;
+  background: transparent;
+  transition:
+    background 0.3s,
+    box-shadow 0.3s;
+}
+.masthead.study-head:is(.scrolled, .menu-open) {
+  background: #041526f7;
+  box-shadow: 0 1px 0 #ffffff26;
+  backdrop-filter: blur(20px);
+}
+.mast-top,
+.dashboard-head .mast-top {
+  min-height: var(--mast-h);
+  gap: clamp(15px, 2.5vw, 38px);
+}
+.study-head .mast-top {
+  border-bottom: 1px solid #e4f5ff30;
+}
+.study-head.scrolled .mast-top {
+  border-color: transparent;
+}
+.wordmark {
+  --logo-width: clamp(173px, 15.45vw, 238px);
+  min-height: 44px;
+  flex-shrink: 0;
+}
+.wordmark picture,
+.wordmark img,
+.journal-foot .wordmark img {
+  display: block;
+  width: var(--logo-width);
+  height: auto;
+}
+.masthead .utilities {
+  gap: clamp(15px, 2.1vw, 32px);
+}
+.masthead .locales {
+  color: #b1c4d0;
+  gap: 8px;
+  font-size: 13px;
+  letter-spacing: 0.02em;
+}
+.masthead .locales button[aria-pressed='true'],
+.masthead .locales button:hover {
+  color: white;
+}
+.masthead .locales span {
+  border-color: #ffffff50;
+  height: 12px;
+}
+.locales svg {
+  margin-right: 2px;
+}
+.utilities .action,
+.dashboard-head .return-link {
+  color: white;
+  background: #0c283740;
+  border: 1px solid #bcd5e082;
+  border-radius: 40px;
+  font: 520 14px/1.3 var(--sans);
+  min-height: 43px;
+  padding: 10px 20px;
+  gap: 17px;
+  transition:
+    color 0.2s,
+    background 0.2s;
+}
+.utilities .action:hover,
+.dashboard-head .return-link:hover {
+  background: #f1fbff;
+  color: var(--night);
+  border-color: white;
+  text-decoration: none;
+}
+.masthead .journal-links {
+  gap: var(--track);
+}
+.journal-links a {
+  font-size: 15px;
+  font-weight: 480;
+  color: #e4edf3;
+}
+.journal-links a:hover,
+.journal-links a[aria-current] {
+  text-shadow: none;
+  color: white;
+}
+.journal-links a::before {
+  content: '';
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--sun);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.26s;
+}
+.journal-links a:hover::before,
+.journal-links a[aria-current]::before {
+  transform: scaleX(1);
+}
+.journal-links a[aria-current]::after {
+  display: none;
+}
+.action,
+.text-link {
+  font-weight: 600;
+}
+.action {
+  border-radius: 40px;
+}
+.text-link {
+  color: var(--link);
+}
+.text-link svg:last-child {
+  transition: transform 0.2s;
+}
+.text-link:hover svg:last-child {
+  transform: translateX(3px);
+}
+.journal-foot {
+  background: var(--night);
+  color: #bdcdd6;
+  border: 0;
+  margin-top: 0;
+}
+.journal-foot > .wrap {
+  padding-block: 46px;
+}
+.journal-foot a {
+  color: #fff;
+}
+.journal-foot a:hover {
+  color: var(--glacier);
+}
+.journal-foot .wordmark {
+  --logo-width: 186px;
+}
+.masthead :focus-visible,
+.journal-foot :focus-visible,
+.cinema :focus-visible,
+.screening :focus-visible {
+  outline: 2px solid var(--sun);
+  outline-offset: 4px;
+}
+@media (max-width: 1190px) {
+  :root {
+    --gutter: 4.8vw;
+    --track: 2.1vw;
+    --mast-h: 76px;
+  }
+  .mast-top {
+    gap: 15px;
+  }
+  .masthead .journal-links a {
+    font-size: 14px;
+  }
+  .utilities .action {
+    padding: 10px 16px;
+    gap: 12px;
+  }
+}
+@media (max-width: 1020px) {
+  .masthead .utilities {
+    gap: 16px;
+  }
+  .masthead .journal-links {
+    gap: 16px;
+  }
+  .masthead .locales svg {
+    display: none;
+  }
+}
+@media (max-width: 930px) {
+  :root {
+    --mast-h: 70px;
+  }
+  .menu-button {
+    color: white;
+  }
+  .masthead.menu-open .journal-links {
+    border: 0;
+    background: var(--night);
+    gap: 0;
+    box-shadow: 0 18px 25px #001b3429;
+    max-height: calc(100svh - var(--mast-h));
+    overflow: auto;
+  }
+  .menu-open .journal-links a {
+    font-size: 17px;
+    border-color: #ffffff23;
+    padding-block: 16px;
+  }
+  .menu-open .journal-links a[aria-current] {
+    color: var(--sun);
+  }
+  .menu-open .journal-links a::before {
+    display: none;
+  }
+}
+@media (max-width: 620px) {
+  :root {
+    --mast-h: 66px;
+    --gutter: 5.75vw;
+  }
+  .masthead .utilities {
+    gap: 12px;
+  }
+  .masthead .wordmark {
+    --logo-width: clamp(140px, 41vw, 178px);
+  }
+  .mast-top,
+  .dashboard-head .mast-top {
+    gap: 8px;
+  }
+  .utilities .action,
+  .dashboard-head .return-link {
+    font-size: 13px;
+    min-height: 36px;
+    padding: 8px 13px;
+    gap: 8px;
+  }
+  .journal-foot > .wrap {
+    padding-block: 32px;
+  }
+}
+@media (max-width: 480px) {
+  .menu-open .locales {
+    background: var(--night);
+    top: calc(100% + 5px);
+  }
+  .masthead .locales button {
+    min-width: 33px;
+  }
+  .masthead.menu-open .locales {
+    z-index: 5;
+  }
+  .masthead.menu-open nav#main-nav {
+    padding-top: 46px;
+  }
+  .dashboard-head.menu-open nav#main-nav > .wrap {
+    padding-top: 0;
+  }
+  .masthead .utilities {
+    gap: 11px;
+  }
+}
+@media (max-width: 370px) {
+  .masthead .wordmark {
+    --logo-width: 40vw;
+  }
+  .utilities .action,
+  .dashboard-head .return-link {
+    padding-inline: 10px;
+    font-size: 12px;
+  }
+}
+@media print {
+  .masthead .wordmark,
+  .journal-foot .wordmark {
+    --logo-width: 143px;
+  }
+  .masthead.study-head {
+    position: static;
+  }
+  .masthead,
+  .masthead.study-head,
+  .masthead.study-head.scrolled,
+  .journal-foot {
+    background: white;
+    color: var(--ink);
+    box-shadow: none;
+  }
+  .wordmark,
+  .journal-foot .wordmark,
+  .journal-foot a {
+    color: var(--ink);
+  }
+  .masthead .utilities {
+    display: none;
+  }
+}

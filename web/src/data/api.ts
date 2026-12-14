@@ -14,14 +14,33 @@ export const useDrugs = () => useQuery({ queryKey: ['drugs'], queryFn: () => jso
 export const useField = () => useQuery({ queryKey: ['field'], queryFn: () => json<Field>('field.json') })
 export const useDengueLit = () => useQuery({ queryKey: ['dengueLit'], queryFn: () => json<DengueLiterature>('dengue_literature.json') })
 export const useMd = () => useQuery({ queryKey: ['md'], queryFn: () => json<Md>('md.json') })
+async function trajectoryBytes(path: string, signal: AbortSignal) {
+  if (import.meta.env.PROD && typeof DecompressionStream === 'function') {
+    try {
+      const packed = await fetch(path + '.delta.gz', { signal })
+      if (packed.ok && packed.body) {
+        const stream = packed.body.pipeThrough(new DecompressionStream('gzip'))
+        return { bytes: await new Response(stream).arrayBuffer(), delta: true }
+      }
+    } catch (error) {
+      if (signal.aborted) throw error
+    }
+  }
+  const raw = await fetch(path + '.bin', { signal })
+  if (!raw.ok) throw new Error('Failed to load trajectory')
+  return { bytes: await raw.arrayBuffer(), delta: false }
+}
+
 export const useMdTraj = (drug: string) =>
   useQuery({
     queryKey: ['mdTraj', drug],
-    queryFn: async () => {
-      const meta = await json<MdTrajMeta>(`md_traj/${drug}.json`)
-      const res = await fetch(`${import.meta.env.BASE_URL}data/md_traj/${drug}.bin`)
-      if (!res.ok) throw new Error(`failed to load md_traj/${drug}.bin: ${res.status}`)
-      return decodeTraj(meta, await res.arrayBuffer())
+    queryFn: async ({signal}) => {
+      const base = 'md_traj/' + drug
+      const [meta, data] = await Promise.all([
+        json<MdTrajMeta>(base + '.json'),
+        trajectoryBytes(import.meta.env.BASE_URL + 'data/' + base, signal),
+      ])
+      return decodeTraj(meta, data.bytes, data.delta)
     },
   })
 export const useConservation = () => useQuery({ queryKey: ['conservation'], queryFn: () => json<Conservation>('conservation.json') })

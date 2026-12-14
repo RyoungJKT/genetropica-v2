@@ -1,18 +1,21 @@
 import type { ReactNode } from 'react'
+import { StudyDiagram } from '../components/StudyDiagram'
+import md from '../../public/data/md.json'
+import { TargetNote } from '../components/Targets'
 import { useMethods } from '../data/api'
 import { useT } from '../i18n'
 
 function Block({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <div style={{ marginTop: 32 }}>
-      <h3 style={{ fontSize: 22, marginBottom: 10 }}>{title}</h3>
+    <div className="method-block">
+      <h2>{title}</h2>
       {children}
     </div>
   )
 }
 
-const th: React.CSSProperties = { padding: '9px 12px', fontFamily: 'var(--mono)', fontSize: 10, letterSpacing: '.06em', textTransform: 'uppercase', color: 'var(--ink-faint)', borderBottom: '1px solid var(--line)', textAlign: 'left', whiteSpace: 'nowrap' }
-const td: React.CSSProperties = { padding: '9px 12px', fontSize: 13, color: 'var(--ink-soft)', borderBottom: '1px solid var(--line)', whiteSpace: 'nowrap' }
+const th: React.CSSProperties = { textAlign: 'left' }
+const td: React.CSSProperties = { color: 'var(--ink-soft)' }
 
 const PARAMS = [
   ['Docking engine', 'AutoDock Vina 1.2.7'],
@@ -42,19 +45,26 @@ export default function Methods() {
   const { t } = useT()
   const m = useMethods()
   return (
-    <div className="wrap" style={{ padding: '56px 0' }}>
-      <div className="eyebrow">{t('Tool 07')}</div>
-      <h1 style={{ fontSize: 'clamp(34px,5vw,60px)', fontWeight: 380, marginTop: 12 }}>{t('Methods')}</h1>
-      <p style={{ color: 'var(--ink-soft)', maxWidth: 760, lineHeight: 1.65, margin: '14px 0 0' }}>
-        {t('How the screen was run. 100 approved or clinical-stage drugs were screened against six targets. 99 docked successfully (auranofin contains a gold atom that AutoDock Vina cannot model), giving 594 docking runs, which were rescored with a machine-learning prior and filtered for drug-likeness.')}
-      </p>
+    <div className="wrap methods-page">
+      <h1>{t('Methods')}</h1>
+      <div className="methods-head">
+        <p className="lede">
+          {t(
+            'How the screen was run. 100 approved or clinical-stage drugs were screened against six targets. 99 docked successfully (auranofin contains a gold atom that AutoDock Vina cannot model), giving 594 docking runs, which were rescored with a machine-learning prior and filtered for drug-likeness.',
+          )}
+        </p>
+        <StudyDiagram trace={md.series.dasabuvir.mindist} />
+      </div>
 
       <Block title={t('Pipeline parameters')}>
-        <div style={{ border: '1px solid var(--line)', borderRadius: 14, overflow: 'hidden', maxWidth: 640, background: 'var(--paper)' }}>
+        <div className="table-wrap">
           <table style={{ width: '100%', borderCollapse: 'collapse' }}>
             <tbody>
               {PARAMS.map(([k, v]) => (
-                <tr key={k}><td style={{ ...td, fontFamily: 'var(--mono)', fontSize: 11, color: 'var(--ink-faint)', textTransform: 'uppercase', letterSpacing: '.04em' }}>{t(k)}</td><td style={{ ...td, color: 'var(--ink)' }}>{t(v)}</td></tr>
+                <tr key={k}>
+                  <td className="field-name">{t(k)}</td>
+                  <td style={{ ...td, color: 'var(--ink)' }}>{t(v)}</td>
+                </tr>
               ))}
             </tbody>
           </table>
@@ -62,16 +72,30 @@ export default function Methods() {
       </Block>
 
       <Block title={t('Per-target docking grid')}>
-        <p style={{ fontSize: 13.5, color: 'var(--ink-soft)', margin: '0 0 12px', maxWidth: 760 }}>{t("The 25 Angstrom cubic box encloses the search region at each grid centre below. The dengue NS5 centre is superseded: it does not sit on the catalytic site.")}</p>
+        <p style={{ fontSize: 13.5, color: 'var(--ink-soft)', margin: '0 0 12px', maxWidth: 760 }}>
+          {t(
+            'The 25 Angstrom cubic box encloses the search region at each grid centre below. The dengue NS5 centre is superseded: it does not sit on the catalytic site.',
+          )}
+        </p>
         {m.data && (
-          <div style={{ border: '1px solid var(--line)', borderRadius: 14, overflow: 'auto', background: 'var(--paper)' }}>
+          <div className="table-wrap">
             <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: 560 }}>
-              <thead><tr>{['Target', 'Grid centre (x, y, z) Å', 'Box (Å)', 'Exhaustiveness', 'Modes'].map((h, i) => <th key={h} style={{ ...th, textAlign: i === 0 ? 'left' : 'right' }}>{t(h)}</th>)}</tr></thead>
+              <thead>
+                <tr>
+                  {['Target', 'Grid centre (x, y, z) Å', 'Box (Å)', 'Exhaustiveness', 'Modes'].map((h, i) => (
+                    <th key={h} style={{ ...th, textAlign: i === 0 ? 'left' : 'right' }}>
+                      {t(h)}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
               <tbody>
                 {m.data.docking.map((d) => (
                   <tr key={d.target_id}>
                     <td style={td}>{d.name}</td>
-                    <td style={{ ...td, textAlign: 'right', fontFamily: 'var(--mono)', fontSize: 12 }}>({d.center.join(', ')})</td>
+                    <td style={{ ...td, textAlign: 'right', fontFamily: 'var(--mono)', fontSize: 12 }}>
+                      ({d.center.join(', ')})
+                    </td>
                     <td style={{ ...td, textAlign: 'right', fontFamily: 'var(--mono)' }}>{d.box}</td>
                     <td style={{ ...td, textAlign: 'right', fontFamily: 'var(--mono)' }}>{d.exhaustiveness}</td>
                     <td style={{ ...td, textAlign: 'right', fontFamily: 'var(--mono)' }}>{d.modes}</td>
@@ -83,32 +107,64 @@ export default function Methods() {
         )}
       </Block>
 
-      <Block title={t('Data sources')}>
-        <div style={{ border: '1px solid var(--line)', borderRadius: 14, overflow: 'hidden', maxWidth: 640, background: 'var(--paper)' }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-            <tbody>{SOURCES.map(([k, v]) => (<tr key={k}><td style={{ ...td, fontFamily: 'var(--mono)', fontSize: 12, color: 'var(--ink)', whiteSpace: 'nowrap' }}>{k}</td><td style={td}>{t(v)}</td></tr>))}</tbody>
-          </table>
-        </div>
-      </Block>
+      <div className="plate-pair">
+        <Block title={t('Data sources')}>
+          <div className="table-wrap">
+            <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+              <tbody>
+                {SOURCES.map(([k, v]) => (
+                  <tr key={k}>
+                    <td className="field-name">{k}</td>
+                    <td style={td}>{t(v)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </Block>
 
-      <Block title={t('Compute environment')}>
-        <p style={{ fontSize: 13.5, color: 'var(--ink-soft)', margin: '0 0 12px', maxWidth: 760 }}>
-          {t('Every figure on this dashboard is a computed result, not a placeholder. The runs were executed on Google Colab: the heavy molecular dynamics on an NVIDIA H100 GPU, and the docking and analysis on CPUs.')}
-        </p>
-        <div style={{ border: '1px solid var(--line)', borderRadius: 14, overflow: 'hidden', maxWidth: 640, background: 'var(--paper)' }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-            <tbody>{COMPUTE.map(([k, v]) => (<tr key={k}><td style={{ ...td, fontFamily: 'var(--mono)', fontSize: 12, color: 'var(--ink)' }}>{t(k)}</td><td style={td}>{t(v)}</td></tr>))}</tbody>
-          </table>
-        </div>
-      </Block>
-
+        <Block title={t('Compute environment')}>
+          <p style={{ fontSize: 13.5, color: 'var(--ink-soft)', margin: '0 0 12px', maxWidth: 760 }}>
+            {t(
+              'Every figure on this dashboard is a computed result, not a placeholder. The runs were executed on Google Colab: the heavy molecular dynamics on an NVIDIA H100 GPU, and the docking and analysis on CPUs.',
+            )}
+          </p>
+          <div className="table-wrap">
+            <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+              <tbody>
+                {COMPUTE.map(([k, v]) => (
+                  <tr key={k}>
+                    <td className="field-name">{t(k)}</td>
+                    <td style={td}>{t(v)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </Block>
+      </div>
       <Block title={t('Documented limitations')}>
+        <TargetNote id="LEPTO_LipL32" />
         <ul style={{ fontSize: 14.5, color: 'var(--ink-soft)', lineHeight: 1.7, maxWidth: 760, paddingLeft: 20 }}>
-          <li>{t('Docking did not separate known NS5 inhibitors from matched decoys (AUC 0.49, 95% CI 0.31 to 0.68).')}</li>
+          <li>
+            {t(
+              'Docking did not separate known NS5 inhibitors from matched decoys (AUC 0.49, 95% CI 0.31 to 0.68).',
+            )}
+          </li>
           <li>{t('The machine-learning score is a target-agnostic prior, not a per-target prediction.')}</li>
-          <li>{t('Only dengue NS5 was retrospectively validated; the other five targets have no equivalent test.')}</li>
-          <li>{t('The molecular dynamics are short unbiased association runs (the ligand was not started in the docked pose), reporting whether a drug binds, not binding free energy. No MM-PBSA.')}</li>
-          <li>{t('Dengue papers were found by title match and their abstracts read; the full texts were not. They cover dengue only, so the chikungunya and leptospirosis targets have none, and they describe published work rather than supporting this screen.')}</li>
+          <li>
+            {t('Only dengue NS5 was retrospectively validated; the other five targets have no equivalent test.')}
+          </li>
+          <li>
+            {t(
+              'The molecular dynamics are short unbiased association runs (the ligand was not started in the docked pose), reporting whether a drug binds, not binding free energy. No MM-PBSA.',
+            )}
+          </li>
+          <li>
+            {t(
+              'Dengue papers were found by title match and their abstracts read; the full texts were not. They cover dengue only, so the chikungunya and leptospirosis targets have none, and they describe published work rather than supporting this screen.',
+            )}
+          </li>
           <li>{t('Sofosbuvir is included as a known-active positive control, not a discovery.')}</li>
         </ul>
       </Block>
