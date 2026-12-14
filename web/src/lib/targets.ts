@@ -13,6 +13,6 @@ export const shortName: Record<string, string> = {
   LEPTO_LipL32: 'LipL32',
 }
 export function initialTarget() {
-  const id = new URLSearchParams(window.location.search).get('target')
+  const id = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('target')
   return id && order.includes(id) ? id : 'DENV_NS3'
 }

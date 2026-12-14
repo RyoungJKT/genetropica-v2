@@ -1,15 +1,14 @@
-import { useEffect, useState } from 'react'
+import { useMemo, useSyncExternalStore } from 'react'
 
-/** True when the viewport is at or below `maxWidth` (default 768px). Updates on resize. */
+/** The first hydration pass must match the build-time SVG before fitting the viewport. */
 export function useIsMobile(maxWidth = 768): boolean {
-  const query = `(max-width:${maxWidth}px)`
-  const [mobile, setMobile] = useState(() => typeof window !== 'undefined' && window.matchMedia(query).matches)
-  useEffect(() => {
-    const mq = window.matchMedia(query)
-    const onChange = () => setMobile(mq.matches)
-    onChange()
-    mq.addEventListener('change', onChange)
-    return () => mq.removeEventListener('change', onChange)
-  }, [query])
-  return mobile
+  const media = useMemo(
+    () => (typeof window !== 'undefined' ? window.matchMedia(`(max-width:${maxWidth}px)`) : null),
+    [maxWidth],
+  )
+  const subscribe = useMemo(() => (notify: () => void) => {
+    media?.addEventListener('change', notify)
+    return () => media?.removeEventListener('change', notify)
+  }, [media])
+  return useSyncExternalStore(subscribe, () => !!media?.matches, () => false)
 }

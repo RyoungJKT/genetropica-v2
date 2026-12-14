@@ -398,6 +398,12 @@ html:has(.dashboard) {
   display: block;
   overflow: visible;
 }
+@media (max-width: 600px) {
+  /* Reserve the compact chart height while the desktop SVG hydrates. */
+  .compound-plot {
+    aspect-ratio: 350 / 258;
+  }
+}
 .compound-plot path {
   transition: opacity 0.15s;
 }
