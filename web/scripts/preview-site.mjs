@@ -30,7 +30,8 @@ createServer((req, res) => {
     return res.writeHead(400).end()
   }
   if (path === '/') path = '/index.html'
-  else if (/^\/app(\/[^./]*)?\/?$/.test(path)) path = '/app/index.html'
+  else if (path === '/app' || path === '/app/') path = '/app/index.html'
+  else if (/^\/app\/[^./]+\/?$/.test(path)) path = '/app/route.html'
   const file = resolve(root, '.' + path)
   if (!file.startsWith(root + sep) || file.includes('\0')) return res.writeHead(404).end()
   const stat = statSync(file, { throwIfNoEntry: false })

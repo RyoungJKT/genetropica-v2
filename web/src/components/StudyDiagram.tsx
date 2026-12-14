@@ -31,7 +31,7 @@ export function StudyDiagram({ trace }: { trace: number[][] }) {
         <span>{id ? 'Senyawa' : 'Compounds'}</span>
       </div>
       <div>
-        <img src={import.meta.env.BASE_URL + 'figures/5ccv.webp'} alt="" loading="lazy" />
+        <img src={import.meta.env.BASE_URL + 'figures/thumbs/5ccv.webp'} alt="" loading="lazy" />
         <strong>6</strong>
         <span>{id ? 'Target protein' : 'Protein targets'}</span>
       </div>

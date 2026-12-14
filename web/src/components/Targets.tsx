@@ -22,7 +22,8 @@ export function TargetNote({ id }: { id: string }) {
   )
 }
 
-const structureImage = (pdb: string) => import.meta.env.BASE_URL + 'figures/' + pdb.toLowerCase() + '.webp'
+const structureImage = (pdb: string, thumbnail = false) =>
+  import.meta.env.BASE_URL + (thumbnail ? 'figures/thumbs/' : 'figures/') + pdb.toLowerCase() + '.webp'
 
 function ReviewMark() {
   return (
@@ -89,7 +90,15 @@ export function TargetSelector({
                         {review ? (
                           <ReviewMark />
                         ) : (
-                          target && <img width="54" height="45" src={structureImage(target.pdb_id)} alt="" />
+                          target && (
+                            <img
+                              width="54"
+                              height="45"
+                              src={structureImage(target.pdb_id, true)}
+                              alt=""
+                              fetchPriority="low"
+                            />
+                          )
                         )}
                       </span>
                       <span className="target-name">
@@ -119,6 +128,7 @@ export function Structure({ target }: { target: Target }) {
       width="540"
       height="450"
       className="structure"
+      fetchPriority="high"
       alt={target.name + ' · PDB ' + target.pdb_id}
       src={structureImage(target.pdb_id)}
     />

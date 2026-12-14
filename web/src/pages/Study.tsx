@@ -26,7 +26,7 @@ function ProteinFigure() {
   const { loc, t } = useT()
   const dialog = useRef<HTMLDialogElement>(null)
   const id = loc === 'id'
-  const image = (
+  const image = (fullSize = false) => (
     <div className="protein-graphic">
       <img
         alt={
@@ -34,7 +34,8 @@ function ProteinFigure() {
             ? 'Pita struktur NS3 dengan prediksi posisi celecoxib berwarna jingga.'
             : 'NS3 ribbon structure with a predicted celecoxib pose in orange.'
         }
-        src={import.meta.env.BASE_URL + 'figures/ns3-complex.webp'}
+        src={import.meta.env.BASE_URL + (fullSize ? 'figures/ns3-complex.webp' : 'figures/ns3-inline.webp')}
+        fetchPriority={fullSize ? 'auto' : 'low'}
         loading="lazy"
         width="1972"
         height="1547"
@@ -75,7 +76,7 @@ function ProteinFigure() {
         onClick={() => dialog.current?.showModal()}
         aria-label={t('Enlarge figure')}
       >
-        {image}
+        {image()}
       </button>
       <figcaption>
         {caption}
@@ -98,7 +99,7 @@ function ProteinFigure() {
         <button className="close-plate" aria-label={t('Close')} onClick={() => dialog.current?.close()}>
           <Icon name="close" size={22} />
         </button>
-        {image}
+        {image(true)}
         <div>{caption}</div>
         <p>
           {id ? 'Struktur protein' : 'Protein structure'} ·{' '}

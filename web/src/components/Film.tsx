@@ -170,10 +170,16 @@ function Overture({ blocked }: { blocked: boolean }) {
     const video = bg.current!
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
     const small = window.matchMedia('(max-width: 760px)')
-    const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData
+    const connection = (navigator as Navigator & {
+      connection?: { saveData?: boolean; effectiveType?: string }
+    }).connection
+    const limited = connection?.saveData || ['slow-2g', '2g', '3g'].includes(connection?.effectiveType ?? '')
     let visible = false
+    // Fetch the silent loop only after the first screen is ready. A deliberate
+    // press of the motion control always takes priority over automatic playback.
+    let ready = document.readyState === 'complete'
     function sync() {
-      const enabled = allowMotion ?? (!reduced.matches && !small.matches && !saveData)
+      const enabled = allowMotion ?? (ready && !reduced.matches && !small.matches && !limited)
       if (!enabled || !visible || blocked || document.hidden) {
         video.pause()
         return
@@ -182,6 +188,11 @@ function Overture({ blocked }: { blocked: boolean }) {
       video.muted = true
       void video.play().catch(() => setRunning(false))
     }
+    function loaded() {
+      ready = true
+      sync()
+    }
+    if (!ready) window.addEventListener('load', loaded, { once: true })
     const observer = new IntersectionObserver(
       ([entry]) => {
         visible = entry.intersectionRatio >= 0.16
@@ -195,6 +206,7 @@ function Overture({ blocked }: { blocked: boolean }) {
     document.addEventListener('visibilitychange', sync)
     return () => {
       observer.disconnect()
+      window.removeEventListener('load', loaded)
       reduced.removeEventListener('change', sync)
       small.removeEventListener('change', sync)
       document.removeEventListener('visibilitychange', sync)
@@ -206,7 +218,7 @@ function Overture({ blocked }: { blocked: boolean }) {
       <div className="film-art" aria-hidden="true">
         <picture>
           <source media="(max-width: 760px)" srcSet={media + 'overture-mobile.webp'} />
-          <img src={media + 'overture.webp'} fetchPriority="high" width="2240" height="1400" alt="" />
+          <img src={media + 'overture.webp'} fetchPriority="high" width="1728" height="1080" alt="" />
         </picture>
         <video
           ref={bg}
@@ -258,7 +270,7 @@ function Chapters({ play }: { play: (start: number) => void }) {
       {chapters.map((ch) => (
         <button key={ch.image} type="button" className="chapter-link" onClick={() => play(ch.start)}>
           <span className="chapter-image">
-            <img src={media + ch.image + '.webp'} width={336} height={224} alt="" />
+            <img src={media + ch.image + '.webp'} width={336} height={224} fetchPriority="low" alt="" />
             <span>
               <Play size={16} />
             </span>
