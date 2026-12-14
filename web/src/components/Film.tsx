@@ -1,8 +1,19 @@
 import { useEffect, useRef, useState } from 'react'
 import { useT } from '../i18n'
 import { Icon } from './Journal'
+import wide from '../posters/opening.avif?inline'
+import compact from '../posters/opening-mobile.avif?inline'
 
 const media = import.meta.env.BASE_URL + 'film/'
+// The build includes the covers in the HTML. Reuse those sources at hydration
+// so the client bundle never carries a second copy of either image.
+const covers = import.meta.env.SSR || import.meta.env.DEV
+  ? { wide, compact }
+  : {
+      wide: document.querySelector<HTMLSourceElement>('#wide-cover')?.srcset,
+      compact: document.querySelector<HTMLSourceElement>('#compact-cover')?.srcset,
+    }
+
 const movie = media + 'fifty-nanoseconds.mp4'
 const chapters = [
   { start: 0, en: 'The question', id: 'Pertanyaan riset', image: 'earth' },
@@ -171,9 +182,14 @@ function Overture({ blocked }: { blocked: boolean }) {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
     const small = window.matchMedia('(max-width: 760px)')
     const connection = (navigator as Navigator & {
-      connection?: { saveData?: boolean; effectiveType?: string }
+      connection?: { saveData?: boolean; effectiveType?: string; downlink?: number }
     }).connection
-    const limited = connection?.saveData || ['slow-2g', '2g', '3g'].includes(connection?.effectiveType ?? '')
+    // A high round-trip time alone can result in a 3G rating. The loop uses
+    // about 1 Mbit/s, so also check throughput before disabling autoplay.
+    const limited =
+      connection?.saveData ||
+      ['slow-2g', '2g'].includes(connection?.effectiveType ?? '') ||
+      (connection?.effectiveType === '3g' && (connection.downlink ?? 0) < 1.5)
     let visible = false
     // Fetch the silent loop only after the first screen is ready. A deliberate
     // press of the motion control always takes priority over automatic playback.
@@ -217,7 +233,9 @@ function Overture({ blocked }: { blocked: boolean }) {
     <>
       <div className="film-art" aria-hidden="true">
         <picture>
+          <source id="compact-cover" media="(max-width: 760px)" type="image/avif" srcSet={covers.compact} />
           <source media="(max-width: 760px)" srcSet={media + 'overture-mobile.webp'} />
+          <source id="wide-cover" type="image/avif" srcSet={covers.wide} />
           <img src={media + 'overture.webp'} fetchPriority="high" width="1728" height="1080" alt="" />
         </picture>
         <video
@@ -270,7 +288,14 @@ function Chapters({ play }: { play: (start: number) => void }) {
       {chapters.map((ch) => (
         <button key={ch.image} type="button" className="chapter-link" onClick={() => play(ch.start)}>
           <span className="chapter-image">
-            <img src={media + ch.image + '.webp'} width={336} height={224} fetchPriority="low" alt="" />
+            <img
+              src={media + ch.image + '.webp'}
+              width={336}
+              height={224}
+              fetchPriority="low"
+              loading="lazy"
+              alt=""
+            />
             <span>
               <Play size={16} />
             </span>
@@ -365,16 +390,23 @@ export function Film() {
     else video.pause()
   }
   function stop() {
+    if (dialog.current?.open) return
     if (document.fullscreenElement === stage.current) void document.exitFullscreen()
     setExpanded(false)
-    player.current?.pause()
     pending.current = null
+    // Pausing alone leaves a large stream competing with the next page.
+    const video = player.current
+    if (video) {
+      video.pause()
+      video.removeAttribute('src')
+      video.load()
+    }
+    setPlaying(false)
     setOpen(false)
   }
   return (
     <>
       <section className="cinema" id="hero" aria-labelledby="film-heading">
-        <Overture blocked={open} />
         <div className="wrap film-lead">
           <div className="film-copy">
             <div className="film-label">{id ? 'Riset alih fungsi obat' : 'Drug repurposing research'}</div>
@@ -410,6 +442,8 @@ export function Film() {
         <div className="wrap chapter-strip">
           <Chapters play={play} />
         </div>
+        {/* Lay out the entire title and controls before streaming the cover images. */}
+        <Overture blocked={open} />
       </section>
       <dialog
         aria-label={title}
@@ -454,7 +488,9 @@ export function Film() {
             onClick={toggle}
             onLoadedMetadata={(e) => setPosition(e.currentTarget)}
             onTimeUpdate={(e) => setClock(e.currentTarget.currentTime)}
-            onError={() => setFailed(true)}
+            onError={(event) => {
+              if (event.currentTarget.hasAttribute('src')) setFailed(true)
+            }}
             poster={open ? media + 'poster.webp' : undefined}
             width={960}
             height={720}
