@@ -1,0 +1,471 @@
+.wrap.binding-page {
+  --stage-height: clamp(460px, 57vh, 650px);
+  padding: 36px 0 12px;
+}
+.binding-page button {
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+}
+
+.binding-intro,
+.binding-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 316px;
+  gap: 22px;
+}
+.binding-intro {
+  align-items: center;
+}
+.binding-picker label {
+  display: block;
+  letter-spacing: 0.13em;
+  margin-bottom: 8px;
+}
+.binding-picker > div {
+  position: relative;
+}
+.binding-picker svg {
+  position: absolute;
+  top: calc(50% - 9px);
+  right: 17px;
+  color: var(--green);
+  pointer-events: none;
+}
+.binding-picker select {
+  appearance: none;
+  font: 500 17px var(--sans);
+  padding: 11px 43px 11px 14px;
+  width: 100%;
+  background: white;
+  text-transform: capitalize;
+  color: var(--ink);
+  cursor: pointer;
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+}
+.binding-layout {
+  align-items: start;
+}
+.binding-contacts {
+  padding: 14px 0 0 4px;
+  border-top: 2px solid var(--navy);
+}
+.binding-contacts h2 {
+  font-size: 25px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.binding-contacts h2 span {
+  font: 12px var(--mono);
+  background: var(--paper-2);
+  border-radius: 3px;
+  padding: 5px 8px;
+}
+.binding-contacts > div {
+  margin-top: 16px;
+}
+.binding-contacts h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-bottom: 1px solid var(--line);
+  font: 600 13.5px var(--sans);
+  letter-spacing: 0.005em;
+  padding-bottom: 7px;
+  margin-bottom: 4px;
+}
+.binding-contacts h3 i,
+.molecule-view i {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.binding-contacts button {
+  display: grid;
+  width: 100%;
+  grid-template-columns: 1fr 1fr auto;
+  text-align: left;
+  align-items: center;
+  padding: 6px 7px 6px 17px;
+  font-size: 14px;
+  border-radius: 3px;
+  font-variant-numeric: tabular-nums;
+}
+.binding-contacts button span:first-child {
+  text-transform: capitalize;
+  font-weight: 500;
+}
+.binding-contacts button span:nth-child(2) {
+  color: var(--ink-faint);
+  font-size: 12px;
+  text-transform: capitalize;
+}
+.binding-contacts button span:last-child {
+  font: 12px var(--mono);
+}
+.binding-contacts button:hover {
+  background: var(--paper-3);
+}
+.binding-contacts button[aria-pressed='true'] {
+  background: var(--green);
+  color: white;
+}
+.binding-contacts button[aria-pressed='true'] span:nth-child(2) {
+  color: #daeafa;
+}
+.binding-note {
+  display: flex;
+  align-items: baseline;
+  gap: 6px 12px;
+  flex-wrap: wrap;
+  margin: 12px 1px 0;
+  color: var(--ink-faint);
+  font-size: 13px;
+  line-height: 1.45;
+}
+.binding-note span:first-child {
+  font: 11px var(--mono);
+  text-transform: uppercase;
+  color: var(--green);
+}
+.molecule-view {
+  border-radius: 3px;
+  overflow: hidden;
+  background: var(--paper);
+}
+.molecule-stage,
+.molecule-status {
+  position: relative;
+  width: 100%;
+  height: var(--stage-height);
+  color: #fff;
+  background: radial-gradient(ellipse at 50% 50%, #1b4843, #071d22 85%);
+}
+.molecule-status {
+  border-radius: 3px;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  gap: 8px;
+  padding: 20px;
+}
+.molecule-status button {
+  text-decoration: underline;
+}
+.molecule-stage canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: grab;
+  outline-offset: -4px;
+}
+.molecule-stage canvas:active {
+  cursor: grabbing;
+}
+.molecule-stage::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, #02181280, transparent 23%, transparent 76%, #021812a8);
+}
+.molecule-stage > :not(canvas) {
+  position: absolute;
+  z-index: 1;
+}
+.molecule-stage .molecule-status {
+  inset: 0;
+  height: 100%;
+}
+.molecule-stage .glass {
+  background: rgba(10, 36, 33, 0.85);
+  color: white;
+  border: 1px solid #e8fff42e;
+  display: flex;
+  align-items: center;
+  border-radius: 3px;
+  padding: 3px;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 2px 12px #06170d20;
+}
+.molecule-stage button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 34px;
+  border-radius: 3px;
+  padding: 0 9px;
+  font-size: 13px;
+  font-weight: 500;
+}
+.molecule-stage button:hover {
+  background: #ffffff1f;
+}
+.molecule-stage button[aria-pressed='true'] {
+  color: #173c31;
+  background: white;
+}
+.molecule-modes {
+  top: 16px;
+  left: 16px;
+}
+.molecule-modes button {
+  padding-inline: 13px;
+}
+.molecule-tools {
+  top: 16px;
+  right: 16px;
+}
+.molecule-zoom {
+  bottom: 16px;
+  right: 16px;
+  flex-direction: column;
+}
+.molecule-scale {
+  left: 20px;
+  bottom: 20px;
+  font: 11px/16px var(--mono);
+  text-align: center;
+  white-space: nowrap;
+  pointer-events: none;
+  filter: drop-shadow(0 1px 2px #103026);
+}
+.molecule-scale::after {
+  content: '';
+  display: block;
+  height: 6px;
+  border: solid white;
+  border-width: 0 1.5px 1.5px;
+}
+.molecule-stage button.molecule-active:hover {
+  background: #133d35;
+}
+.molecule-active,
+.molecule-hint {
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 20px;
+  white-space: nowrap;
+}
+.molecule-hint {
+  font-size: 13px;
+  font-weight: 500;
+  text-shadow: 0 1px 5px #000;
+  pointer-events: none;
+}
+.molecule-stage .molecule-active {
+  padding: 6px 12px;
+  height: 38px;
+  font: 12px var(--mono);
+}
+.molecule-active i {
+  background: #d6ff61;
+}
+.molecule-caption {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  justify-content: space-between;
+  padding: 14px 17px;
+  border: 1px solid var(--line);
+  border-top: none;
+  border-radius: 0 0 3px 3px;
+  background: var(--paper-2);
+  color: var(--ink-soft);
+  font-size: 13px;
+}
+.molecule-key,
+.molecule-switches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+}
+.molecule-key span,
+.molecule-switches label {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.molecule-key i {
+  width: 10px;
+  height: 10px;
+  box-shadow: inset 0 0 0 1px #0b24151c;
+}
+.molecule-switches label,
+.molecule-switches input {
+  cursor: pointer;
+}
+.molecule-switches input {
+  margin: 0;
+  accent-color: var(--green);
+  width: 15px;
+  height: 15px;
+}
+.molecule-view.expanded,
+.molecule-view:fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  border-radius: 0;
+  display: flex;
+  flex-direction: column;
+}
+.molecule-view.expanded .molecule-stage,
+.molecule-view:fullscreen .molecule-stage {
+  height: auto;
+  min-height: 0;
+  flex: 1;
+}
+.molecule-view.expanded .molecule-stage canvas,
+.molecule-view:fullscreen .molecule-stage canvas {
+  position: absolute;
+  inset: 0;
+}
+@media (min-width: 961px) {
+  .binding-layout > div:first-child {
+    position: sticky;
+    top: 140px;
+  }
+}
+@media (max-width: 960px) {
+  .binding-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .binding-intro {
+    grid-template-columns: minmax(0, 1fr) 270px;
+  }
+}
+@media (max-width: 670px) {
+  .wrap.binding-page {
+    padding-block: 22px 30px;
+    --stage-height: clamp(360px, 52svh, 480px);
+  }
+  .binding-intro {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  .binding-intro p {
+    font-size: 14px;
+  }
+  .molecule-stage button {
+    padding: 0 8px;
+    font-size: 12px;
+  }
+  .molecule-caption {
+    padding: 12px;
+    font-size: 12px;
+  }
+  .molecule-key {
+    gap: 6px 11px;
+  }
+  .molecule-modes {
+    top: 10px;
+    left: 10px;
+  }
+  .molecule-tools {
+    top: 10px;
+    right: 10px;
+  }
+  .molecule-zoom {
+    bottom: 12px;
+    right: 10px;
+  }
+  .molecule-modes svg,
+  .molecule-hint {
+    display: none;
+  }
+  .molecule-stage .molecule-active {
+    font-size: 10px;
+    bottom: 55px;
+    padding-inline: 8px;
+    gap: 5px;
+  }
+}
+@media (max-width: 390px) {
+  .molecule-stage button {
+    padding-inline: 6px;
+  }
+  .molecule-tools {
+    right: 6px;
+  }
+  .molecule-modes {
+    left: 6px;
+  }
+}
+.binding-layout > div:first-child {
+  scroll-margin-top: 140px;
+}
+.binding-guide {
+  font-size: 13px;
+  color: var(--ink-soft);
+  line-height: 1.5;
+  margin: 10px 1px 0;
+}
+.binding-guide summary {
+  color: var(--green);
+  font-weight: 600;
+  width: fit-content;
+  cursor: pointer;
+}
+.binding-guide p {
+  margin: 7px 0;
+  max-width: 78ch;
+}
+@media (max-width: 670px) {
+  .molecule-switches {
+    gap: 9px 12px;
+  }
+  .molecule-switches label {
+    min-height: 22px;
+  }
+}
+/* Keep animation paints inside the viewport. The controls have an opaque
+   backing while moving so they don't need a fresh blur of each 3D frame. */
+.molecule-stage:has(canvas[data-moving]) {
+  contain: paint;
+  isolation: isolate;
+}
+.molecule-stage:has(canvas[data-moving]) .glass {
+  backdrop-filter: none;
+  background: #143633;
+}
+.molecule-stage:has(canvas[data-moving]) .molecule-scale {
+  filter: none;
+}
+.binding-picker,
+.binding-layout > div {
+  min-width: 0;
+}
+.binding-picker label {
+  font-size: 11px;
+  letter-spacing: 0.075em;
+}
+.binding-page .target-selector {
+  margin: 22px 0;
+}
+.binding-contacts h2 span {
+  font: 500 13px var(--sans);
+}
+.binding-contacts button {
+  padding-block: 8px;
+}
+.binding-contacts h3 {
+  padding-top: 3px;
+}
+.molecule-stage {
+  line-height: 1.25;
+}
+@media (max-width: 480px) {
+  .molecule-caption {
+    padding-inline: 10px;
+  }
+}

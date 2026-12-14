@@ -1,117 +1,176 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { scaleLinear } from '@visx/scale'
 import { ChartTooltip } from './ChartTooltip'
-import { useInView } from '../lib/anim'
 import { useT } from '../i18n'
 
-export interface ChartLine { label: string; color: string; pts: [number, number][] }
+export interface ChartLine {
+  label: string
+  color: string
+  pts: [number, number][]
+  reference?: boolean
+}
+interface Props {
+  lines: ChartLine[]
+  xLabel: string
+  yLabel: string
+  yMin?: number
+  // Unit interval along the x axis, shared by the time charts without
+  // rebuilding their paths (or the rest of the dashboard) on each tick.
+  progressVar?: string
+}
 
-const W = 900
-const H = 320
-const M = { top: 16, right: 22, bottom: 40, left: 52 }
-const IW = W - M.left - M.right
-const IH = H - M.top - M.bottom
+const fmt = (v: number) => Number(v.toFixed(3)).toString()
 
-const fmt = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(Math.abs(n) < 1 ? 3 : 2))
-
-export function MultiLineChart({ lines, xLabel, yLabel, yMin, playheadX }: { lines: ChartLine[]; xLabel: string; yLabel: string; yMin?: number; playheadX?: number }) {
+export function MultiLineChart({ lines, xLabel, yLabel, yMin, progressVar }: Props) {
   const { t } = useT()
+  const el = useRef<HTMLDivElement>(null)
+  const [width, setWidth] = useState(550)
   const [hover, setHover] = useState<{ cx: number; cy: number; dataX: number } | null>(null)
-  const [ref, inView] = useInView<SVGSVGElement>()
+  useEffect(() => {
+    const observer = new ResizeObserver(([e]) => {
+      if (e.contentRect.width) setWidth(Math.round(e.contentRect.width))
+    })
+    if (el.current) observer.observe(el.current)
+    return () => observer.disconnect()
+  }, [])
   const all = lines.flatMap((l) => l.pts)
-  if (!all.length) return <div className="mono" style={{ color: 'var(--ink-faint)', padding: 20 }}>{t('No data.')}</div>
-  const xs = all.map((p) => p[0])
-  const ys = all.map((p) => p[1])
-  const x = scaleLinear({ domain: [Math.min(...xs), Math.max(...xs)], range: [0, IW] })
-  const y = scaleLinear({ domain: [yMin ?? Math.min(...ys), Math.max(...ys)], range: [IH, 0], nice: true })
-  const path = (pts: [number, number][]) => pts.map((p, i) => `${i ? 'L' : 'M'}${x(p[0]).toFixed(1)} ${y(p[1]).toFixed(1)}`).join(' ')
-
-  const hoverItems = hover
+  if (!all.length) return <div className="mono">{t('No data.')}</div>
+  const W = Math.max(width, 285),
+    H = Math.min(350, Math.max(242, W * 0.46))
+  const L = W < 420 ? 48 : 57,
+    B = 46,
+    T = 12
+  const iw = W - L - 17,
+    ih = H - T - B
+  const xs = all.map((p) => p[0]),
+    ys = all.map((p) => p[1])
+  const x = scaleLinear({ domain: [Math.min(...xs), Math.max(...xs)], range: [0, iw] })
+  const y = scaleLinear({ domain: [yMin ?? Math.min(...ys), Math.max(...ys)], range: [ih, 0], nice: true })
+  const path = (a: ChartLine) =>
+    a.pts.map(([px, py], i) => (i ? 'L' : 'M') + x(px).toFixed(2) + ' ' + y(py).toFixed(2)).join(' ')
+  const items = hover
     ? lines
-        .filter((l) => l.pts.length)
+        .filter(
+          (l) =>
+            l.pts.length &&
+            !l.reference &&
+            hover.dataX >= l.pts[0][0] &&
+            hover.dataX <= l.pts[l.pts.length - 1][0],
+        )
         .map((l) => {
-          let best = l.pts[0]
-          let bd = Infinity
-          for (const p of l.pts) {
-            const d = Math.abs(p[0] - hover.dataX)
-            if (d < bd) {
-              bd = d
-              best = p
-            }
-          }
-          return { label: l.label, color: l.color, px: x(best[0]), py: y(best[1]), val: best[1], dataX: best[0] }
+          const best = l.pts.reduce((a, p) =>
+            Math.abs(p[0] - hover.dataX) < Math.abs(a[0] - hover.dataX) ? p : a,
+          )
+          return { ...l, px: x(best[0]), py: y(best[1]), val: best[1], dataX: best[0] }
         })
-    : null
-  const guideX = hoverItems && hoverItems.length ? hoverItems[0].px : 0
-  const nearX = hoverItems && hoverItems.length ? hoverItems[0].dataX : 0
-
+    : []
   return (
-    <div style={{ border: '1px solid var(--line)', borderRadius: 14, background: 'var(--paper)', padding: '14px 16px 8px' }}>
-      <svg ref={ref} viewBox={`0 0 ${W} ${H}`} width="100%" style={{ display: 'block' }}>
-        <g transform={`translate(${M.left},${M.top})`}>
-          {y.ticks(4).map((t, i) => (
-            <g key={`y${i}`}>
-              <line x1={0} y1={y(t)} x2={IW} y2={y(t)} stroke="var(--line)" strokeWidth={0.5} opacity={0.7} />
-              <text x={-8} y={y(t)} textAnchor="end" dominantBaseline="middle" fontFamily="var(--mono)" fontSize={9} fill="var(--ink-faint)">{t}</text>
+    <div className="plot" ref={el}>
+      <svg
+        viewBox={'0 0 ' + W + ' ' + H}
+        width="100%"
+        role="img"
+        aria-label={yLabel + ' / ' + xLabel + ' · ' + lines.map((l) => l.label).join(', ')}
+        fontFamily="var(--sans)"
+        fontSize="12"
+        fill="var(--ink-soft)"
+      >
+        <g transform={'translate(' + L + ',' + T + ')'}>
+          {y.ticks(5).map((v) => (
+            <g key={v}>
+              <line x1="-4" y1={y(v)} x2={iw} y2={y(v)} stroke="var(--line)" strokeWidth=".75" />
+              <text x="-8" y={y(v)} textAnchor="end" dy=".32em">
+                {fmt(v)}
+              </text>
             </g>
           ))}
-          {x.ticks(6).map((t, i) => (
-            <text key={`x${i}`} x={x(t)} y={IH + 15} textAnchor="middle" fontFamily="var(--mono)" fontSize={9} fill="var(--ink-faint)">{t}</text>
+          {x.ticks(iw < 340 ? 4 : 7).map((v) => (
+            <g key={v}>
+              <line x1={x(v)} y1={ih} x2={x(v)} y2={ih + 4} stroke="var(--ink-soft)" />
+              <text x={x(v)} y={ih + 18} textAnchor="middle">
+                {fmt(v)}
+              </text>
+            </g>
           ))}
-          <line x1={0} y1={IH} x2={IW} y2={IH} stroke="var(--ink-faint)" strokeWidth={0.8} />
-          {lines.map((l, li) => (l.pts.length ? <path key={l.label} d={path(l.pts)} fill="none" stroke={l.color} strokeWidth={1.6} strokeLinejoin="round" className="draw-line" pathLength={1} strokeDasharray={1} strokeDashoffset={inView ? 0 : 1} style={{ transitionDelay: `${li * 120}ms` }} /> : null))}
-          {playheadX != null && (
+          <path d={'M0 0V' + ih + 'H' + iw} fill="none" stroke="var(--ink-soft)" />
+          {lines.map(
+            (l) =>
+              l.pts.length > 0 && (
+                <path
+                  key={l.label}
+                  d={path(l)}
+                  fill="none"
+                  stroke={l.color}
+                  strokeWidth={l.reference ? 1.3 : 1.85}
+                  strokeDasharray={l.reference ? '5 4' : undefined}
+                  strokeLinejoin="round"
+                />
+              ),
+          )}
+          {progressVar && (
             <line
-              x1={x(playheadX)}
+              style={{ transform: 'translateX(calc(' + iw + 'px * var(' + progressVar + ', 0)))' }}
               y1={0}
-              x2={x(playheadX)}
-              y2={IH}
+              y2={ih}
               stroke="var(--ink)"
-              strokeWidth={1}
-              opacity={0.45}
+              opacity=".65"
             />
           )}
-          {hoverItems && hoverItems.length > 0 && (
+          {items.length > 0 && (
             <>
-              <line x1={guideX} y1={0} x2={guideX} y2={IH} stroke="var(--ink-faint)" strokeWidth={1} strokeDasharray="3 3" />
-              {hoverItems.map((it) => (
-                <circle key={it.label} cx={it.px} cy={it.py} r={3.6} fill={it.color} stroke="var(--paper)" strokeWidth={1} />
+              <line
+                x1={items[0].px}
+                x2={items[0].px}
+                y1={0}
+                y2={ih}
+                stroke="var(--ink-faint)"
+                strokeDasharray="3 3"
+              />
+              {items.map((it) => (
+                <circle key={it.label} cx={it.px} cy={it.py} r="4" fill={it.color} stroke="white" />
               ))}
             </>
           )}
           <rect
-            x={0}
-            y={0}
-            width={IW}
-            height={IH}
+            width={iw}
+            height={ih}
             fill="transparent"
-            style={{ cursor: 'crosshair' }}
-            onMouseMove={(e) => {
+            cursor="crosshair"
+            onPointerMove={(e) => {
               const r = e.currentTarget.getBoundingClientRect()
-              const fx = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width))
-              setHover({ cx: e.clientX, cy: e.clientY, dataX: x.invert(fx * IW) })
+              setHover({
+                cx: e.clientX,
+                cy: e.clientY,
+                dataX: x.invert(((e.clientX - r.left) * iw) / r.width),
+              })
             }}
-            onMouseLeave={() => setHover(null)}
+            onPointerLeave={() => setHover(null)}
           />
         </g>
-        <text x={M.left + IW / 2} y={H - 4} textAnchor="middle" fontFamily="var(--mono)" fontSize={10} fill="var(--ink-soft)">{xLabel}</text>
-        <text transform={`translate(13,${M.top + IH / 2}) rotate(-90)`} textAnchor="middle" fontFamily="var(--mono)" fontSize={10} fill="var(--ink-soft)">{yLabel}</text>
+        <g fontSize="13" textAnchor="middle" fontWeight="500" fill="var(--ink)">
+          <text x={L + iw / 2} y={H - 4}>
+            {xLabel}
+          </text>
+          <text transform={'translate(14,' + (T + ih / 2) + ') rotate(-90)'}>{yLabel}</text>
+        </g>
       </svg>
-      <div style={{ display: 'flex', gap: 18, flexWrap: 'wrap', marginTop: 4, paddingLeft: M.left / 1.6 }}>
+      <div className="plot-key">
         {lines.map((l) => (
-          <span key={l.label} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12, color: l.pts.length ? 'var(--ink-soft)' : 'var(--ink-faint)' }}>
-            <span style={{ width: 16, height: 3, background: l.color, borderRadius: 2, opacity: l.pts.length ? 1 : 0.4 }} />
-            {l.label}{l.pts.length ? '' : ' ' + t('(no stable pose)')}
+          <span key={l.label}>
+            <i style={{ borderColor: l.color, borderTopStyle: l.reference ? 'dashed' : 'solid' }} />
+            {l.label}
+            {l.pts.length ? '' : ' ' + t('(no stable pose)')}
           </span>
         ))}
       </div>
-      {hover && hoverItems && hoverItems.length > 0 && (
+      {hover && items.length > 0 && (
         <ChartTooltip x={hover.cx} y={hover.cy}>
-          <div style={{ fontWeight: 600 }}>{xLabel}: {fmt(nearX)}</div>
-          {hoverItems.map((it) => (
-            <div key={it.label} style={{ display: 'flex', alignItems: 'center', gap: 6, opacity: 0.9 }}>
-              <span style={{ width: 8, height: 8, background: it.color, borderRadius: 2, display: 'inline-block' }} />
-              {it.label}: {fmt(it.val)}
+          <b>
+            {xLabel} · {fmt(items[0].dataX)}
+          </b>
+          {items.map((i) => (
+            <div key={i.label}>
+              {i.label} · {fmt(i.val)}
             </div>
           ))}
         </ChartTooltip>

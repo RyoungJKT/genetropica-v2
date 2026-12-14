@@ -43,11 +43,7 @@ export function useInView<T extends Element>(): [RefObject<T | null>, boolean] {
 export function useCountUp(target: number, active: boolean, duration = 850): number {
   const [val, setVal] = useState(0)
   useEffect(() => {
-    if (!active) return
-    if (reducedMotion()) {
-      setVal(target)
-      return
-    }
+    if (!active || reducedMotion()) return
     let raf = 0
     let start = 0
     const ease = (t: number) => 1 - Math.pow(1 - t, 3)
@@ -65,5 +61,5 @@ export function useCountUp(target: number, active: boolean, duration = 850): num
       clearTimeout(done)
     }
   }, [active, target, duration])
-  return active ? val : 0
+  return active ? (reducedMotion() ? target : val) : 0
 }

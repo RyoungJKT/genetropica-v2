@@ -1,4 +1,6 @@
-import { useState, type CSSProperties } from 'react'
+import { useState } from 'react'
+import { TargetSelector } from '../components/Targets'
+import { initialTarget, order as ORDER } from '../lib/targets'
 import { useField, useDrugs, useTargets } from '../data/api'
 import { BUCKETS, bucketOf } from '../lib/buckets'
 import { DrugTable } from '../components/DrugTable'
@@ -6,27 +8,14 @@ import { DrugPanel } from '../components/DrugPanel'
 import { TargetAnalysis } from '../components/TargetAnalysis'
 import { useT } from '../i18n'
 
-const ORDER = ['DENV_NS5', 'DENV_NS3', 'DENV_E', 'CHIKV_nsP2', 'CHIKV_nsP1', 'LEPTO_LipL32']
 const DEFAULT_DRUG = 'celecoxib'
-
-const pillBtn = (active: boolean): CSSProperties => ({
-  fontFamily: 'var(--mono)', fontSize: 11, letterSpacing: '.06em', textTransform: 'uppercase',
-  padding: '8px 14px', borderRadius: 100, cursor: 'pointer', border: '1px solid var(--line)',
-  background: active ? 'var(--green)' : 'var(--paper)', color: active ? 'var(--paper)' : 'var(--ink-soft)',
-})
-const inputStyle: CSSProperties = { fontFamily: 'var(--sans)', fontSize: 14, padding: '8px 14px', borderRadius: 100, border: '1px solid var(--line)', background: 'var(--paper)', color: 'var(--ink)', minWidth: 180 }
-const selectStyle: CSSProperties = { fontFamily: 'var(--mono)', fontSize: 11, padding: '9px 12px', borderRadius: 100, border: '1px solid var(--line)', background: 'var(--paper)', color: 'var(--ink-soft)' }
-
-function Toggle({ on, set, label }: { on: boolean; set: (v: boolean) => void; label: string }) {
-  return <button onClick={() => set(!on)} style={pillBtn(on)}>{label}</button>
-}
 
 export default function Explore() {
   const { t } = useT()
   const field = useField()
   const drugs = useDrugs()
   const targets = useTargets()
-  const [tid, setTid] = useState('DENV_NS3')
+  const [tid, setTid] = useState(initialTarget)
   const [q, setQ] = useState('')
   const [dlOnly, setDlOnly] = useState(false)
   const [cls, setCls] = useState('all')
@@ -37,56 +26,87 @@ export default function Explore() {
   const order = field.data ? ORDER.filter((t) => field.data![t]) : []
   const filtered = all.filter(
     (p) =>
-      (!q || p.name.toLowerCase().includes(q.toLowerCase())) &&
+      (!q || p.name.replaceAll('_', ' ').toLowerCase().includes(q.toLowerCase().replaceAll('_', ' ').trim())) &&
       (!dlOnly || p.dl === 1) &&
       (cls === 'all' || bucketOf(p).key === cls),
   )
   const selDrug = sel ? drugs.data?.find((d) => d.name === sel) : undefined
 
   return (
-    <div className="wrap" style={{ padding: '56px 0' }}>
-      <div className="eyebrow">{t('Tool 02')}</div>
-      <h1 style={{ fontSize: 'clamp(34px,5vw,60px)', fontWeight: 380, marginTop: 12 }}>{t('Drug Explorer')}</h1>
-      <p style={{ color: 'var(--ink-soft)', maxWidth: 680, lineHeight: 1.65, margin: '14px 0 26px' }}>
+    <div className="wrap explorer">
+      <h1>{t('Drug Explorer')}</h1>
+      <p className="lede">
         {t('Every screened drug for a target, sortable and filterable. Click any drug for its full profile.')}
       </p>
-
-      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 18 }}>
-        {order.map((id) => (
-          <button key={id} onClick={() => setTid(id)} style={pillBtn(tid === id)}>{tName(id)}</button>
-        ))}
-      </div>
+      <TargetSelector value={tid} onSelect={setTid} />
       {field.data && <TargetAnalysis points={all} targetName={tName(tid)} shown={filtered.length} />}
 
-      <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'center', marginBottom: 16, marginTop: 36 }}>
-        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('Search drug...')} style={inputStyle} />
-        <select value={cls} onChange={(e) => setCls(e.target.value)} style={selectStyle}>
+      <div className="filters">
+        <input
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+          placeholder={t('Search drug...')}
+          type="search"
+          aria-label={t('Search drug...')}
+        />
+        <select value={cls} onChange={(e) => setCls(e.target.value)} aria-label={t('Drug class')}>
           <option value="all">{t('All classes')}</option>
-          {Object.values(BUCKETS).map((b) => <option key={b.key} value={b.key}>{t(b.label)}</option>)}
+          {Object.values(BUCKETS).map((b) => (
+            <option key={b.key} value={b.key}>
+              {t(b.label)}
+            </option>
+          ))}
         </select>
-        <Toggle on={dlOnly} set={setDlOnly} label={t('Drug-like only')} />
-        <span className="mono" style={{ color: 'var(--ink-faint)' }}>{filtered.length} {t('of')} {all.length}</span>
+        <label>
+          <input type="checkbox" checked={dlOnly} onChange={(e) => setDlOnly(e.target.checked)} />
+          {t('Drug-like only')}
+        </label>
+        <span className="mono" style={{ color: 'var(--ink-faint)' }}>
+          {filtered.length} {t('of')} {all.length}
+        </span>
       </div>
 
-      {field.isLoading ? (
+      {field.isError ? (
+        <p>
+          {t('Could not load the data.')}{' '}
+          <button className="text-link" onClick={() => void field.refetch()}>
+            {t('Retry')}
+          </button>
+        </p>
+      ) : field.isLoading ? (
         <p className="mono">{t('Loading candidates...')}</p>
       ) : (
-        <DrugTable points={filtered} onSelect={(p) => setSel(p.name)} selected={sel ?? undefined} />
+        <DrugTable
+          points={filtered}
+          onSelect={(p) => {
+            setSel(p.name)
+            document.getElementById('drug-profile')?.scrollIntoView({ block: 'start' })
+          }}
+          selected={sel ?? undefined}
+        />
       )}
 
-      <div style={{ marginTop: 52 }}>
-        <div className="eyebrow">{t('Drug detail')}</div>
-        <label htmlFor="drugsel" style={{ display: 'block', fontFamily: 'var(--mono)', fontSize: 10, letterSpacing: '.1em', textTransform: 'uppercase', color: 'var(--ink-faint)', margin: '12px 0 6px' }}>{t('Select a drug to view details')}</label>
-        <select id="drugsel" value={sel ?? ''} onChange={(e) => setSel(e.target.value || null)} style={{ ...inputStyle, minWidth: 280, borderRadius: 12, textTransform: 'capitalize' }}>
+      <div className="chapter" id="drug-profile">
+        <h2>{t('Drug detail')}</h2>
+        <label className="choose-label" htmlFor="drugsel">
+          {t('Select a drug to view details')}
+        </label>
+        <select id="drugsel" value={sel ?? ''} onChange={(e) => setSel(e.target.value || null)}>
           <option value="">{t('Select a drug...')}</option>
-          {[...(drugs.data ?? [])].sort((a, b) => a.name.localeCompare(b.name)).map((d) => (
-            <option key={d.name} value={d.name}>{d.name}</option>
-          ))}
+          {[...(drugs.data ?? [])]
+            .sort((a, b) => a.name.localeCompare(b.name))
+            .map((d) => (
+              <option key={d.name} value={d.name}>
+                {d.name}
+              </option>
+            ))}
         </select>
         {selDrug && field.data ? (
           <DrugPanel drug={selDrug} field={field.data} order={order} tName={tName} />
         ) : (
-          <p style={{ marginTop: 16, fontSize: 14, color: 'var(--ink-faint)' }}>{t('Choose a drug above, or click a row in the table, to see its cross-target binding.')}</p>
+          <p style={{ marginTop: 16, fontSize: 14, color: 'var(--ink-faint)' }}>
+            {t('Choose a drug above, or click a row in the table, to see its cross-target binding.')}
+          </p>
         )}
       </div>
     </div>

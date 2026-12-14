@@ -1,0 +1,601 @@
+/* The study shares the film's title face. Body copy stays in a neutral sans. */
+.manuscript {
+  --maxw: 1220px;
+  --colgap: clamp(42px, 6.2vw, 108px);
+  --block: clamp(58px, 6.2vw, 100px);
+}
+.spread,
+.method-grid,
+.process-plate {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--colgap);
+  align-items: start;
+}
+.study-intro,
+.paper-section {
+  padding-block: var(--block);
+}
+.study-intro {
+  padding-top: clamp(75px, 7vw, 115px);
+}
+.study-intro h2,
+.paper-section h2,
+.abstract h3,
+.process-plate h3 {
+  font: 415 clamp(42px, 3.9vw, 60px)/1.05 var(--serif);
+  letter-spacing: -0.045em;
+  margin-bottom: 26px;
+}
+.study-intro h2 {
+  font-size: clamp(52px, 5.1vw, 78px);
+  max-width: 1080px;
+  line-height: 1.033;
+  text-wrap: balance;
+}
+.section-index {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font: 650 12px/1.5 var(--sans);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #056863;
+  margin-bottom: 24px;
+}
+.section-index::before {
+  content: '';
+  height: 1px;
+  width: 40px;
+  background: currentColor;
+  flex: none;
+}
+.section-index span {
+  border-left: 1px solid var(--rule);
+  padding-left: 16px;
+  line-height: 1.25;
+  color: var(--ink-faint);
+  font-family: var(--mono);
+  font-weight: 400;
+  letter-spacing: 0.02em;
+}
+.byline {
+  font-size: 16px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  color: var(--ink-faint);
+}
+.byline a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.byline a:hover {
+  text-decoration: underline;
+}
+.byline span {
+  border-left: 1px solid var(--rule);
+  line-height: 1.1;
+  padding-left: 18px;
+}
+.abstract {
+  border-top: 1px solid var(--line);
+  margin-top: clamp(33px, 3.4vw, 58px);
+  padding-top: clamp(46px, 4.4vw, 80px);
+  align-items: center;
+}
+.abstract h3,
+.process-plate h3 {
+  font-size: clamp(36px, 3.35vw, 52px);
+  margin-bottom: 18px;
+}
+.cover-plate {
+  align-self: center;
+  width: 100%;
+}
+.spread p,
+.method-grid p,
+.process-plate p {
+  font: 400 clamp(17px, 1.24vw, 18px)/1.65 var(--sans);
+  color: var(--ink-soft);
+  margin: 0 0 1em;
+  text-wrap: pretty;
+}
+.manuscript .text-link {
+  margin-top: 8px;
+  font-size: 16px;
+  min-height: 34px;
+}
+.manuscript .text-link svg {
+  flex-shrink: 0;
+}
+.protein-graphic {
+  position: relative;
+  width: 100%;
+}
+.protein-graphic img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.protein-graphic svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.protein-graphic svg text {
+  font: 500 15px var(--sans);
+  fill: var(--ink);
+  paint-order: stroke;
+  stroke-width: 4px;
+  stroke: white;
+}
+.leaders {
+  stroke: #526679;
+  stroke-width: 1;
+  filter: drop-shadow(0 0 1px white) drop-shadow(0 0 1px white);
+}
+.zoom-plate {
+  width: 100%;
+  display: block;
+  cursor: zoom-in;
+}
+.manuscript figcaption {
+  border-top: 1px solid var(--line);
+  font: 400 14px/1.55 var(--sans);
+  padding-top: 12px;
+  margin-top: 18px;
+  color: var(--ink-soft);
+  text-wrap: pretty;
+}
+.cover-plate figcaption {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  align-items: center;
+  padding-top: 8px;
+  margin-top: 14px;
+}
+.cover-plate figcaption button,
+.close-plate {
+  height: 30px;
+  width: 32px;
+  flex: none;
+  color: var(--blue);
+  display: grid;
+  place-items: center;
+  border-radius: 2px;
+}
+.cover-plate figcaption button:hover,
+.close-plate:hover {
+  background: var(--paper-2);
+}
+.plate-modal {
+  padding: 40px 32px 24px;
+  box-shadow: 0 10px 60px #00142a30;
+  border: 0;
+  max-width: 95vw;
+  width: min(85vh, 920px);
+  color: var(--ink);
+}
+.plate-modal .protein-graphic {
+  margin: 5px auto 15px;
+}
+.plate-modal::backdrop {
+  background: #0b1d33a6;
+}
+.close-plate {
+  position: absolute;
+  right: 7px;
+  top: 6px;
+}
+.plate-modal p {
+  font: 14px/1.4 var(--sans);
+  color: var(--ink-soft);
+  margin: 8px 0 12px;
+}
+
+.manuscript .fignum {
+  font-weight: 650;
+  color: var(--blue);
+}
+.process-plate {
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.65fr);
+  padding: clamp(36px, 4.2vw, 72px);
+  gap: 16px clamp(36px, 5vw, 86px);
+  align-items: center;
+  background: #eff6f8;
+  margin: 0;
+}
+.process-plate > div:first-child {
+  grid-row: 1/3;
+}
+.process-plate p,
+.method-grid p,
+.about .spread p {
+  font-size: clamp(16px, 1.12vw, 17px);
+}
+.process-plate .text-link {
+  font-size: 15px;
+}
+.process-plate .study-diagram {
+  align-self: end;
+  padding: 0;
+}
+.process-plate figcaption {
+  grid-column: 2;
+  align-self: start;
+  margin-top: 0;
+  border-color: #c5d9df;
+}
+.process-plate .study-diagram img {
+  mix-blend-mode: multiply;
+}
+.study-diagram strong {
+  font-size: clamp(26px, 2.4vw, 36px);
+  letter-spacing: -0.04em;
+  line-height: 1;
+  font-weight: 465;
+  margin: 20px auto 8px;
+}
+.study-diagram > div {
+  font-size: 14px;
+}
+.study-diagram > div:not(:last-child)::after {
+  background: #688e9b;
+}
+.method-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(28px, 3.3vw, 66px);
+  counter-reset: methods;
+  margin-top: 38px;
+}
+.method-grid > div {
+  border-top: 1px solid var(--rule);
+  padding-top: 24px;
+  counter-increment: methods;
+}
+.method-grid h3,
+.about h3 {
+  font: 590 clamp(20px, 1.47vw, 24px)/1.3 var(--sans);
+  letter-spacing: -0.025em;
+  margin-bottom: 15px;
+}
+.method-grid h3 {
+  display: flex;
+  gap: 16px;
+  align-items: baseline;
+}
+.method-grid h3::before {
+  content: counter(methods, decimal-leading-zero);
+  color: var(--teal);
+  font: 400 14px/1 var(--mono);
+  letter-spacing: 0.025em;
+}
+.paper-section + .paper-section {
+  border-top: 1px solid var(--rule);
+}
+.paper-section.spread {
+  grid-template-columns: minmax(0, 0.94fr) minmax(0, 1.08fr);
+  align-items: center;
+}
+.paper-section figure {
+  min-width: 0;
+}
+.paper-section figure figcaption {
+  margin-top: 24px;
+}
+.about {
+  padding-bottom: clamp(65px, 8vw, 135px);
+}
+.about h2 {
+  margin-bottom: 32px;
+}
+@media (min-width: 861px), print {
+  .about .spread {
+    grid-template-columns: 1.45fr 1fr;
+  }
+}
+.study-signature {
+  break-inside: avoid;
+  padding-top: 0.45em;
+}
+.study-signature a {
+  display: block;
+  width: fit-content;
+  font: italic 430 1.6em/1.2 var(--serif);
+  letter-spacing: -0.025em;
+  color: var(--ink);
+  text-decoration: none;
+}
+.study-signature a:hover {
+  color: var(--link);
+  text-decoration: underline;
+}
+.study-signature span {
+  font-size: 0.9em;
+  color: var(--ink-faint);
+}
+@media (max-width: 1060px) {
+  .process-plate {
+    padding: 36px;
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.45fr);
+    gap: 20px 35px;
+  }
+  .study-diagram > div {
+    font-size: 13px;
+  }
+  .method-grid h3 {
+    display: grid;
+    gap: 13px;
+  }
+  .manuscript figcaption {
+    font-size: 13px;
+  }
+  .manuscript {
+    --colgap: 4vw;
+  }
+  .paper-section.spread {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (max-width: 860px) {
+  .manuscript {
+    --maxw: 670px;
+    --colgap: 44px;
+  }
+  .study-intro {
+    padding-top: 62px;
+  }
+  .study-intro h2 {
+    font-size: clamp(43px, 7.4vw, 58px);
+  }
+  .spread,
+  .paper-section.spread,
+  .process-plate,
+  .method-grid {
+    grid-template-columns: 100%;
+  }
+  .cover-plate {
+    max-width: 530px;
+    justify-self: center;
+  }
+  .process-plate > div:first-child,
+  .process-plate figcaption {
+    grid-area: auto;
+  }
+  .process-plate .study-diagram {
+    margin-top: 10px;
+  }
+  .method-grid {
+    gap: 24px;
+    margin: 26px 0;
+  }
+  .method-grid h3 {
+    display: flex;
+    margin-bottom: 10px;
+  }
+  .method-grid p {
+    margin-bottom: 0;
+  }
+  .about .spread {
+    gap: 29px;
+  }
+}
+@media (max-width: 550px) {
+  .manuscript {
+    --block: 52px;
+    --colgap: 34px;
+  }
+  .section-index {
+    font-size: 10.5px;
+    letter-spacing: 0.13em;
+    margin-bottom: 19px;
+    gap: 12px;
+  }
+  .section-index::before {
+    width: 28px;
+  }
+  .section-index span {
+    padding-left: 12px;
+  }
+  .study-intro h2 {
+    font-size: clamp(36px, 9.8vw, 46px);
+    margin-bottom: 21px;
+    line-height: 1.055;
+    text-wrap: pretty;
+  }
+  .byline {
+    font-size: 14px;
+    flex-direction: column;
+    align-items: start;
+    gap: 7px;
+  }
+  .byline span {
+    border: 0;
+    padding: 0;
+  }
+  .abstract {
+    padding-top: 36px;
+  }
+  .abstract h3,
+  .process-plate h3,
+  .paper-section h2 {
+    font-size: 36px;
+    margin-bottom: 17px;
+  }
+  .spread p,
+  .process-plate p,
+  .method-grid p {
+    font-size: 16px;
+  }
+  .manuscript .text-link {
+    font-size: 15px;
+    margin-top: 3px;
+  }
+  .protein-graphic svg text {
+    font-size: 19px;
+  }
+  .manuscript figcaption,
+  .paper-section figure figcaption {
+    margin-top: 13px;
+    font-size: 13px;
+  }
+  .process-plate {
+    margin-inline: calc(-1 * var(--gutter));
+    padding: 40px var(--gutter);
+    gap: 18px;
+  }
+  .process-plate figcaption {
+    margin-top: 0;
+  }
+  .study-diagram strong {
+    font-size: 23px;
+    margin: 10px auto 6px;
+  }
+  .study-diagram > div {
+    font-size: 12px;
+    min-width: 0;
+  }
+  .plate-modal {
+    padding: 38px 15px 22px;
+  }
+  .method-grid > div {
+    padding-top: 18px;
+  }
+}
+@media (max-width: 365px) {
+  .study-diagram > div {
+    font-size: 10.5px;
+  }
+}
+@media print {
+  @page {
+    size: A4;
+    margin: 14mm 16mm;
+  }
+  .manuscript {
+    --maxw: none;
+    --colgap: 26px;
+    --block: 18px;
+  }
+  .study-intro {
+    padding-top: 27px;
+  }
+  .spread,
+  .paper-section.spread,
+  .process-plate {
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+  .manuscript .study-intro h2 {
+    font-size: 34px;
+    line-height: 1.1;
+  }
+  .manuscript h2,
+  .manuscript h3 {
+    font-size: 23px;
+    margin-bottom: 11px;
+  }
+  .section-index {
+    font-size: 9px;
+    margin-bottom: 10px;
+  }
+  .byline {
+    flex-direction: row;
+    font-size: 11px;
+  }
+  .abstract {
+    margin-top: 18px;
+    padding-top: 18px;
+  }
+  .manuscript .text-link,
+  .cover-plate figcaption button,
+  dialog,
+  .manuscript figcaption a[href^='/'] {
+    display: none !important;
+  }
+  .manuscript p,
+  .method-grid p,
+  .about .spread p {
+    font-size: 12px;
+    line-height: 1.46;
+    margin-bottom: 6px;
+  }
+  .process-plate {
+    grid-template-columns: 0.85fr 1.55fr;
+    gap: 7px 20px;
+    padding: 15px 0;
+    margin: 0;
+    border-block: 1px solid var(--line);
+  }
+  .process-plate > div:first-child {
+    grid-row: 1/3;
+  }
+  .process-plate figcaption {
+    grid-column: 2;
+  }
+  .method-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+    margin: 10px 0;
+  }
+  .method-grid > div {
+    padding-top: 9px;
+  }
+  .method-grid h3,
+  .about h3 {
+    display: flex;
+    font-size: 13px;
+    gap: 5px;
+    margin-bottom: 7px;
+  }
+  .method-grid h3::before {
+    font-size: 10px;
+  }
+  .manuscript figcaption,
+  .paper-section figure figcaption {
+    font-size: 11px;
+    margin-top: 7px;
+    padding-top: 7px;
+  }
+  .study-diagram svg,
+  .study-diagram img {
+    height: 46px;
+  }
+  .study-diagram > div {
+    font-size: 10px;
+  }
+  .study-diagram > div:not(:last-child)::after {
+    top: 20px;
+  }
+  .study-diagram strong {
+    font-size: 19px;
+    margin-block: 6px;
+  }
+  .results {
+    break-before: page;
+  }
+  .paper-section,
+  .abstract,
+  .process-plate {
+    break-inside: avoid;
+  }
+  .plot-key {
+    font-size: 10px;
+    gap: 9px;
+  }
+  .plot-key i {
+    width: 10px;
+  }
+  .about {
+    padding-bottom: 0;
+  }
+}

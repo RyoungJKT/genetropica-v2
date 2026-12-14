@@ -24,18 +24,29 @@ export interface MdTraj extends MdTrajMeta {
   lig: Float32Array // frames * n_ligand_atoms * 3, Angstrom
 }
 
-export function decodeTraj(meta: MdTrajMeta, buf: ArrayBuffer): MdTraj {
+export function decodeTraj(meta: MdTrajMeta, buf: ArrayBuffer, delta = false): MdTraj {
   const nCa = meta.frames * meta.n_residues * 3
   const nLig = meta.frames * meta.n_ligand_atoms * 3
   const got = buf.byteLength / 2
   if (got !== nCa + nLig) throw new Error(`md trajectory ${meta.drug}: expected ${nCa + nLig} values, got ${got}`)
   const view = new DataView(buf)
-  const read = (offset: number, n: number) => {
+  const bytes = new Uint8Array(buf)
+  const read = (offset: number, n: number, stride: number) => {
     const out = new Float32Array(n)
-    for (let i = 0; i < n; i++) out[i] = view.getInt16((offset + i) * 2, true) / meta.scale
+    if (delta) {
+      // Accumulate on the original 16-bit integer grid, before conversion to Å.
+      const previous = new Int16Array(stride)
+      for (let i = 0; i < n; i++) {
+        const j = offset + i
+        previous[i % stride] += bytes[j] | (bytes[got + j] << 8)
+        out[i] = previous[i % stride] / meta.scale
+      }
+    } else {
+      for (let i = 0; i < n; i++) out[i] = view.getInt16((offset + i) * 2, true) / meta.scale
+    }
     return out
   }
-  return { ...meta, ca: read(0, nCa), lig: read(nCa, nLig) }
+  return { ...meta, ca: read(0, nCa, meta.n_residues * 3), lig: read(nCa, nLig, meta.n_ligand_atoms * 3) }
 }
 
 export interface FrameSpan {

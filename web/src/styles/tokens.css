@@ -1,8 +1,53 @@
-:root{
-  --paper:#F4F0E6; --paper-2:#ECE6D8; --paper-3:#E4DCC9;
-  --ink:#1C1A17; --ink-soft:#3F3B34; --ink-faint:#8A8273;
-  --green:#1F5740; --green-bright:#2E7D5B; --clay:#A8492B; --gold:#A8742C;
-  --line:#D8D0BD; --teal:#2C6E6B; --slate:#5B5470;
-  --serif:'Newsreader',Georgia,serif; --sans:'Hanken Grotesk',system-ui,sans-serif; --mono:'Spline Sans Mono',ui-monospace,monospace;
-  --maxw:1240px;
+@font-face {
+  font-family: Newsreader;
+  src: url('@fontsource-variable/newsreader/files/newsreader-latin-standard-normal.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: Newsreader;
+  src: url('@fontsource-variable/newsreader/files/newsreader-latin-standard-italic.woff2') format('woff2');
+  font-style: italic;
+  font-weight: 200 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'DM Sans';
+  src: url('@fontsource-variable/dm-sans/files/dm-sans-latin-standard-normal.woff2') format('woff2');
+  font-weight: 100 1000;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Plex Mono';
+  src: url('@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+:root {
+  --paper: #fff;
+  --paper-2: #f2f6f8;
+  --paper-3: #e2f1f6;
+  --ink: #0b2436;
+  --ink-soft: #354e5e;
+  --ink-faint: #52697a;
+  --blue: #0a5976;
+  --link: #07617d;
+  --navy: #06243b;
+  --teal: #08766f;
+  --green: var(--blue);
+  --green-bright: var(--teal);
+  --clay: #a43f23;
+  --gold: #93530e;
+  --slate: #594f8a;
+  --line: #d6e0e6;
+  --rule: #a3b6c2;
+  --night: #041526;
+  --glacier: #a8e3f5;
+  --sun: #ffc66a;
+  --serif: 'Newsreader', Georgia, serif;
+  --sans: 'DM Sans', Arial, sans-serif;
+  --mono: 'Plex Mono', ui-monospace, monospace;
+  --maxw: 1330px;
+  --gutter: clamp(24px, 6.5vw, 120px);
 }

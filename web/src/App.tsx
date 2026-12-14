@@ -1,23 +1,25 @@
-import { Outlet } from 'react-router-dom'
+import { useEffect } from 'react'
+import { Outlet, ScrollRestoration, useLocation } from 'react-router-dom'
 import { Header } from './components/Header'
+import { JournalFooter } from './components/Journal'
 import { useT } from './i18n'
+import './styles/dashboard.css'
 
 export default function App() {
-  const { t } = useT()
+  const { pathname } = useLocation()
+  const { loc } = useT()
+  useEffect(() => {
+    const title = document.querySelector('h1')?.textContent
+    document.title = title ? title + ' | GeneTropica' : 'GeneTropica'
+  }, [pathname, loc])
   return (
     <>
       <Header />
-      <main><Outlet /></main>
-      <footer style={{ borderTop: '1px solid var(--line)', padding: '26px 0' }}>
-        <div className="wrap">
-          <div className="mono" style={{ textAlign: 'center', lineHeight: 1.7 }}>
-            {t('GeneTropica · A computational drug-repurposing study')}
-            {' · '}
-            <a href="https://www.russellyoung.id" target="_blank" rel="noopener" style={{ textDecoration: 'underline', textUnderlineOffset: '3px' }}>Russell Young</a>
-            {', 2026'}
-          </div>
-        </div>
-      </footer>
+      <main id="content" className="dashboard">
+        <Outlet />
+      </main>
+      <JournalFooter />
+      <ScrollRestoration />
     </>
   )
 }

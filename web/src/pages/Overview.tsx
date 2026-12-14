@@ -1,105 +1,103 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { useSummary, useTargets, useField } from '../data/api'
 import { StatStrip } from '../components/StatStrip'
-import { Reveal } from '../components/Reveal'
-import { Steps } from '../components/Steps'
-import { TargetCards } from '../components/TargetCards'
-import { Footer } from '../components/Footer'
-import { FieldPanel } from '../components/FieldPanel'
-import { HeroMolecule } from '../three/HeroMolecule'
 import { CandidateBoard } from '../charts/CandidateBoard'
-import { useIsMobile } from '../lib/useIsMobile'
+import { CompoundPlot } from '../charts/CompoundPlot'
 import { useT } from '../i18n'
-import { Ns5DockingNote } from '../components/Ns5DockingNote'
-
-const TARGET_ORDER = ['DENV_NS5', 'DENV_NS3', 'DENV_E', 'CHIKV_nsP2', 'CHIKV_nsP1', 'LEPTO_LipL32']
+import { Icon } from '../components/Journal'
+import { TargetSelector, Structure } from '../components/Targets'
+import { initialTarget } from '../lib/targets'
 
 export default function Overview() {
-  const { t } = useT()
-  const summary = useSummary()
-  const targets = useTargets()
+  const { t, loc } = useT()
+  const { data: summary } = useSummary()
+  const { data: targets } = useTargets()
   const field = useField()
-  const [sel, setSel] = useState('DENV_NS3')
-  const isMobile = useIsMobile()
-
-  const targetName = (id: string) => targets.data?.find((t) => t.target_id === id)?.name ?? id
+  const [sel, setSel] = useState(initialTarget)
   const points = field.data?.[sel] ?? []
-  const order = field.data ? TARGET_ORDER.filter((t) => field.data![t]) : []
-
+  const target = targets?.find((d) => d.target_id === sel)
   return (
-    <>
-      {/* hero */}
-      <div className="wrap" style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : '1.05fr .95fr', alignItems: 'center', gap: 20, minHeight: isMobile ? 'auto' : '78vh', padding: isMobile ? '26px 0 8px' : '40px 0 30px' }}>
+    <div className="wrap dashboard-overview">
+      <div className="overview-title">
         <div>
-          <div className="eyebrow">{t('Drug repurposing for neglected tropical diseases')}</div>
-          <h1 style={{ fontSize: 'clamp(36px,4.9vw,72px)', fontWeight: 380, letterSpacing: '-.03em', marginTop: 18, lineHeight: 1.05 }}>
-            {t('100 approved or clinical-stage drugs,')}<br />{t('tested against the')}<br />{t('diseases we')} <em style={{ fontStyle: 'italic', color: 'var(--green)' }}>{t('forget')}</em>.
-          </h1>
-          <p style={{ fontSize: 'clamp(16px,1.5vw,19px)', color: 'var(--ink-soft)', maxWidth: '34ch', lineHeight: 1.65, margin: '22px 0 28px' }}>
-            {t('Dengue, chikungunya and leptospirosis affect millions, yet attract little new drug funding. GeneTropica screens medicines that are already approved or in clinical trials to see which could be repurposed.')}
+          <h1>{t('Screening overview')}</h1>
+          <p>
+            {loc === 'id'
+              ? 'Pilih target untuk meninjau hasil komputasi.'
+              : 'Select a protein target to review the computational results.'}
           </p>
-          <a href="#field" style={{ fontFamily: 'var(--mono)', textTransform: 'uppercase', letterSpacing: '.12em', fontSize: 12, borderRadius: 100, padding: '13px 22px', border: '1px solid var(--ink)', background: 'var(--ink)', color: 'var(--paper)' }}>
-            {t('Explore the candidates')}
-          </a>
         </div>
-        <div style={{ height: isMobile ? 260 : 460 }}><HeroMolecule /></div>
-      </div>
-
-      {/* stats */}
-      <div className="wrap">
-        {summary.data && (
-          <StatStrip items={[
-            { num: summary.data.drugs, label: t('Drugs screened') },
-            { num: summary.data.targets, label: t('Protein targets') },
-            { num: summary.data.diseases, label: t('Neglected diseases') },
-            { num: summary.data.docking_runs, label: t('Docking runs (99 docked × 6)') },
-          ]} />
+        {summary && (
+          <StatStrip
+            items={[
+              { num: summary.drugs, label: t('Drugs screened') },
+              { num: summary.targets, label: t('Protein targets') },
+              { num: summary.diseases, label: t('Diseases') },
+              { num: summary.docking_runs, label: t('Docking runs') },
+            ]}
+          />
         )}
       </div>
-
-      <Steps />
-
-      {/* candidate field */}
-      <section id="field" style={{ background: 'var(--paper-2)', borderTop: '1px solid var(--line)', borderBottom: '1px solid var(--line)', padding: '92px 0' }}>
-        <div className="wrap">
-          <Reveal>
-            <div className="eyebrow">{t('The candidate field, live data')}</div>
-            <h2 style={{ fontSize: 'clamp(28px,3.6vw,46px)', marginTop: 14 }}>{t('Every drug, ranked by how it binds')}</h2>
-            <p style={{ color: 'var(--ink-soft)', fontSize: 17, lineHeight: 1.7, margin: '18px 0 0', maxWidth: 760 }}>
-              {t('Every drug ranked by how strongly it binds the chosen target. Switch the target to re-rank, sort by efficiency, or hover a row for a plain-English read.')}
-            </p>
-          </Reveal>
-
-          {/* target switcher */}
-          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', margin: '24px 0 22px' }}>
-            {order.map((id) => (
-              <button key={id} onClick={() => setSel(id)}
-                style={{
-                  fontFamily: 'var(--mono)', fontSize: 11, letterSpacing: '.06em', textTransform: 'uppercase',
-                  padding: '8px 14px', borderRadius: 100, cursor: 'pointer',
-                  border: '1px solid var(--line)',
-                  background: sel === id ? 'var(--green)' : 'var(--paper)',
-                  color: sel === id ? 'var(--paper)' : 'var(--ink-soft)',
-                }}>
-                {targetName(id)}
-              </button>
-            ))}
+      <TargetSelector value={sel} onSelect={setSel} />
+      {field.isError ? (
+        <p>
+          {t('Could not load the data.')}{' '}
+          <button className="text-link" onClick={() => void field.refetch()}>
+            {t('Retry')}
+          </button>
+        </p>
+      ) : !target || !points.length ? (
+        <p>{t('Loading candidates...')}</p>
+      ) : (
+        <>
+          <div className="overview-plates">
+            <figure>
+              <figcaption>
+                <span className="fignum">A</span>
+                {t('Ligand efficiency by molecular weight')}
+              </figcaption>
+              <CompoundPlot key={sel} points={points} />
+            </figure>
+            <figure className="structure-plate">
+              <figcaption>
+                <span className="fignum">B</span>
+                {t('Target structure')}
+              </figcaption>
+              <Structure target={target} />
+              <div className="structure-details">
+                <h2>{target.name}</h2>
+                <div>
+                  {t(target.disease)} ·{' '}
+                  <a href={'https://www.rcsb.org/structure/' + target.pdb_id} target="_blank" rel="noopener">
+                    PDB {target.pdb_id} <Icon name="out" size={13} />
+                  </a>
+                </div>
+                <Link className="text-link" to={'/binding?target=' + sel}>
+                  <Icon name="model" />
+                  {t('3D Binding Viewer')}
+                  <Icon name="next" />
+                </Link>
+              </div>
+            </figure>
           </div>
-          {sel === 'DENV_NS5' && <Ns5DockingNote />}
-
-          <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : '1fr 320px', gap: 30, alignItems: 'start' }}>
-            {field.isLoading ? (
-              <div className="mono" style={{ padding: 40 }}>{t('Loading candidates...')}</div>
-            ) : (
-              <CandidateBoard key={sel} points={points} />
-            )}
-            <FieldPanel />
+          <CandidateBoard key={sel} points={points} />
+          <div className="related-links">
+            <Link className="text-link" to={'/explore?target=' + sel}>
+              {t('Drug Explorer')}
+              <Icon name="next" />
+            </Link>
+            <Link className="text-link" to="/methods">
+              {t('Methods')}
+              <Icon name="next" />
+            </Link>
+            <Link className="text-link" to="/validation">
+              {t('Validation')}
+              <Icon name="next" />
+            </Link>
           </div>
-        </div>
-      </section>
-
-      <TargetCards />
-      <Footer />
-    </>
+        </>
+      )}
+    </div>
   )
 }

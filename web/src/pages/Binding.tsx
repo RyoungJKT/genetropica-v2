@@ -1,104 +1,178 @@
-import { useState, type CSSProperties } from 'react'
+import { useRef, useState } from 'react'
 import { useBindingIndex, useBinding, useTargets } from '../data/api'
 import { Mol3DViewer } from '../components/Mol3DViewer'
 import type { Contact } from '../data/types'
 import { useT } from '../i18n'
-import { Ns5DockingNote } from '../components/Ns5DockingNote'
+import { TargetSelector } from '../components/Targets'
+import { initialTarget, order } from '../lib/targets'
+import type { Mode } from '../three/binding/scene'
+import '../styles/binding.css'
 
-const ORDER = ['DENV_NS5', 'DENV_NS3', 'DENV_E', 'CHIKV_nsP2', 'CHIKV_nsP1', 'LEPTO_LipL32']
 const TYPE_COLOR: Record<string, string> = {
-  'Hydrogen Bond': '#1F5740', Hydrophobic: '#A8742C', 'Pi-Stacking': '#5B5470', 'Salt Bridge': '#A8492B', Ionic: '#A8492B',
+  'Hydrogen Bond': '#1859ad',
+  Hydrophobic: '#906017',
+  'Pi-Stacking': '#6a4d99',
+  'Salt Bridge': '#A8492B',
+  Ionic: '#A8492B',
 }
-const tcol = (t: string) => TYPE_COLOR[t] ?? '#5B5470'
-const pillBtn = (active: boolean): CSSProperties => ({ fontFamily: 'var(--mono)', fontSize: 11, letterSpacing: '.06em', textTransform: 'uppercase', padding: '8px 14px', borderRadius: 100, cursor: 'pointer', border: '1px solid var(--line)', background: active ? 'var(--green)' : 'var(--paper)', color: active ? 'var(--paper)' : 'var(--ink-soft)' })
 
 export default function Binding() {
   const { t } = useT()
+  const model = useRef<HTMLDivElement>(null)
   const idx = useBindingIndex()
   const targets = useTargets()
-  const [tid, setTid] = useState('DENV_NS3')
-  const [drug, setDrug] = useState<string | null>(null)
-  const order = idx.data ? ORDER.filter((t) => idx.data![t]) : []
+  const [tid, setTid] = useState(initialTarget)
+  const [drug, setDrug] = useState<string | null>(() => new URLSearchParams(window.location.search).get('drug'))
+  const [mode, setMode] = useState<Mode>('Pocket')
+  const [selected, setSelected] = useState<Contact | null>(null)
   const drugs = idx.data?.[tid] ?? []
-  const cur = drug && drugs.includes(drug) ? drug : drugs[0] ?? null
+  const cur = drug && drugs.includes(drug) ? drug : (drugs[0] ?? null)
   const binding = useBinding(tid, cur)
-  const tName = (id: string) => targets.data?.find((t) => t.target_id === id)?.name ?? id
-
+  const target = (id: string) => targets.data?.find((x) => x.target_id === id)
+  const current = target(tid)
   const contacts = binding.data?.contacts ?? []
   const byType: Record<string, Contact[]> = {}
   for (const c of contacts) (byType[c.type] ??= []).push(c)
 
   return (
-    <div className="wrap" style={{ padding: '56px 0' }}>
-      <div className="eyebrow">{t('Tool 03')}</div>
-      <h1 style={{ fontSize: 'clamp(34px,5vw,60px)', fontWeight: 380, marginTop: 12 }}>{t('3D Binding Viewer')}</h1>
-      <p style={{ color: 'var(--ink-soft)', maxWidth: 700, lineHeight: 1.65, margin: '14px 0 24px' }}>
-        {t('The docked shape of a drug-like candidate; drag to rotate it, with the protein residues its pose is predicted to touch listed alongside.')}
-      </p>
-
-      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 14 }}>
-        {order.map((id) => <button key={id} onClick={() => { setDrug(null); setTid(id) }} style={pillBtn(tid === id)}>{tName(id)}</button>)}
-      </div>
-      {tid === 'DENV_NS5' && <Ns5DockingNote />}
-
-      <div style={{ marginBottom: 20 }}>
-        <label htmlFor="drugsel" style={{ display: 'block', fontFamily: 'var(--mono)', fontSize: 11, letterSpacing: '.14em', textTransform: 'uppercase', color: 'var(--clay)', marginBottom: 8 }}>
-          {t('Choose a candidate')}{drugs.length ? ` (${drugs.length} ${t('drug-like')})` : ''}
-        </label>
-        <div style={{ position: 'relative', display: 'inline-block' }}>
-          <select
-            id="drugsel"
-            value={cur ?? ''}
-            onChange={(e) => setDrug(e.target.value)}
-            style={{
-              appearance: 'none', WebkitAppearance: 'none', MozAppearance: 'none',
-              fontFamily: 'var(--serif)', fontSize: 22, fontWeight: 400,
-              padding: '12px 54px 12px 20px', borderRadius: 12,
-              border: '1.5px solid var(--green)', background: 'var(--paper)', color: 'var(--ink)',
-              textTransform: 'capitalize', minWidth: 320, cursor: 'pointer',
-              boxShadow: '0 6px 18px rgba(28,26,23,.07)',
-            }}
-          >
-            {drugs.map((d) => <option key={d} value={d}>{d.replace(/_/g, ' ')}</option>)}
-          </select>
-          <span style={{ position: 'absolute', right: 18, top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none', color: 'var(--green)', fontSize: 13 }}>▼</span>
+    <div className="wrap binding-page">
+      <div className="binding-intro">
+        <div>
+          <h1>{t('3D Binding Viewer')}</h1>
+          <p>{t('See how a drug might fit inside a protein. Select a contact to highlight it in 3D.')}</p>
+        </div>
+        <div className="binding-picker">
+          <label htmlFor="drugsel" className="eyebrow">
+            {t('Choose a candidate')}
+            {drugs.length ? ` (${drugs.length} ${t('drug-like')})` : ''}
+          </label>
+          <div>
+            <select
+              id="drugsel"
+              value={cur ?? ''}
+              disabled={!cur}
+              onChange={(e) => {
+                setDrug(e.target.value)
+                setSelected(null)
+              }}
+            >
+              {drugs.map((d) => (
+                <option key={d} value={d}>
+                  {d.replace(/_/g, ' ')}
+                </option>
+              ))}
+            </select>
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+              <path
+                d="M4 7L9 12L14 7"
+                stroke="currentColor"
+                strokeWidth="1.7"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+          </div>
         </div>
       </div>
 
-      <div className="rstack" style={{ display: 'grid', gridTemplateColumns: '1fr 340px', gap: 24, alignItems: 'start' }}>
-        <div>
-          {binding.isLoading || !binding.data || !cur ? (
-            <div className="mono" style={{ padding: 40 }}>{t('Loading pose...')}</div>
+      <TargetSelector
+        value={tid}
+        available={idx.data ? order.filter((id) => idx.data?.[id]) : order}
+        onSelect={(id) => {
+          if (tid !== id) {
+            setSelected(null)
+            setDrug(null)
+            setTid(id)
+          }
+        }}
+      />
+
+      <div className="binding-layout">
+        <div ref={model}>
+          {idx.isError || binding.isError ? (
+            <div className="molecule-status" role="alert">
+              {t('Could not load the model.')}
+              <button onClick={() => void (idx.isError ? idx.refetch() : binding.refetch())}>{t('Retry')}</button>
+            </div>
+          ) : !binding.data || !cur ? (
+            <div className="molecule-status" role="status">
+              {t('Loading pose...')}
+            </div>
           ) : (
             <Mol3DViewer
               receptorUrl={`${import.meta.env.BASE_URL}structures/${tid}.pdb`}
               ligandUrl={`${import.meta.env.BASE_URL}data/binding/${tid}__${cur}.mol`}
               contacts={binding.data.contacts}
+              mode={mode}
+              setMode={setMode}
+              selected={selected}
+              onClear={() => setSelected(null)}
             />
           )}
-          <p style={{ fontSize: 12, color: 'var(--ink-faint)', fontStyle: 'italic', lineHeight: 1.5, marginTop: 12 }}>
-            {t('Predicted from the docked pose, not an experimental co-crystal structure. Contacts are detected geometrically and chemistry-aware (ionic only when the ligand carries an opposite-charge group); residue numbers follow the deposited PDB for this target.')}
-          </p>
+          <div className="binding-note">
+            {current && (
+              <span>
+                {t(current.disease)} · PDB {current.pdb_id}
+              </span>
+            )}
+            <span>
+              {t('The drug position and contacts are docking predictions. Only part of the protein is shown.')}
+            </span>
+          </div>
+          <details className="binding-guide">
+            <summary>{t('How to read the model')}</summary>
+            <p>
+              {t(
+                'The green atoms form the protein pocket. Cutaway hides foreground atoms as you rotate. The backbone follows the protein chain and stops at gaps in the data.',
+              )}
+            </p>
+            <p>
+              {t(
+                'The drug starts in ball-and-stick view so you can see its bonds. Space-fill drug shows approximate atom sizes using van der Waals radii. Both views use the same coordinates.',
+              )}
+            </p>
+            <p>
+              {t(
+                'Distances in the list are predicted contacts, measured in angstroms (Å). The model does not establish that the drug binds in an experiment.',
+              )}
+            </p>
+          </details>
         </div>
-
-        <div style={{ border: '1px solid var(--line)', borderRadius: 16, background: 'var(--paper)', padding: 20 }}>
-          <h4 style={{ fontSize: 20, marginBottom: 4 }}>{t('Predicted contacts')}</h4>
-          <p style={{ fontSize: 12.5, color: 'var(--ink-faint)', margin: '0 0 14px' }}>{contacts.length} {t('residues contacted by the best pose')}</p>
-          {Object.keys(byType).length === 0 && <p className="mono" style={{ color: 'var(--ink-faint)' }}>{t('No contacts recorded.')}</p>}
+        <aside className="binding-contacts">
+          <h2>
+            {t('Predicted contacts')} <span>{contacts.length}</span>
+          </h2>
+          {binding.data && contacts.length === 0 && <p className="mono">{t('No contacts recorded.')}</p>}
           {Object.entries(byType).map(([type, list]) => (
-            <div key={type} style={{ marginBottom: 14 }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontFamily: 'var(--mono)', fontSize: 10.5, letterSpacing: '.06em', textTransform: 'uppercase', color: tcol(type), marginBottom: 6 }}>
-                <span style={{ width: 9, height: 9, borderRadius: '50%', background: tcol(type) }} />{t(type)} ({list.length})
-              </div>
+            <div key={type}>
+              <h3 style={{ color: TYPE_COLOR[type] ?? 'var(--slate)' }}>
+                <i />
+                {t(type)} ({list.length})
+              </h3>
               {list.map((c, i) => (
-                <div key={i} style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, color: 'var(--ink-soft)', padding: '3px 0 3px 17px' }}>
-                  <span style={{ textTransform: 'capitalize' }}>{c.res.toLowerCase()} {c.num}<span style={{ color: 'var(--ink-faint)' }}> · {t('chain')} {c.chain}</span></span>
-                  <span style={{ fontFamily: 'var(--mono)', fontSize: 12 }}>{c.dist} Å</span>
-                </div>
+                <button
+                  key={i}
+                  aria-pressed={selected === c}
+                  onClick={() => {
+                    if (mode === 'Drug') setMode('Pocket')
+                    setSelected(selected === c ? null : c)
+                    if (selected !== c && window.matchMedia('(max-width: 960px)').matches) {
+                      model.current?.scrollIntoView({ block: 'start' })
+                    }
+                  }}
+                >
+                  <span>
+                    {c.res.toLowerCase()} {c.num}
+                  </span>
+                  <span>
+                    {t('chain')} {c.chain}
+                  </span>
+                  <span>{c.dist.toFixed(2)} Å</span>
+                </button>
               ))}
             </div>
           ))}
-        </div>
+        </aside>
       </div>
     </div>
   )

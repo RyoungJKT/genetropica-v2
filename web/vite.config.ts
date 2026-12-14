@@ -9,6 +9,17 @@ export default defineConfig({
   plugins: [
     react(),
     {
+      name: 'study-at-site-root',
+      configureServer(server) {
+        // Keep links back to the article working during local development.
+        server.middlewares.use((req, _res, next) => {
+          if (req.url === '/' || req.url?.startsWith('/?'))
+            req.url = '/app/landing/index.html' + req.url.slice(1)
+          next()
+        })
+      },
+    },
+    {
       name: 'omit-3dmol-shader-note',
       enforce: 'pre',
       transform: {
@@ -20,6 +31,9 @@ export default defineConfig({
       },
     },
   ],
-  build: { outDir: 'dist/app' },
+  build: {
+    outDir: 'dist/app',
+    rolldownOptions: { input: ['index.html', 'landing/index.html'] },
+  },
   test: { environment: 'node', include: ['src/**/*.test.ts'], passWithNoTests: true },
 })

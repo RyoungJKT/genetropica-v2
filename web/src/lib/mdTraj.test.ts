@@ -27,6 +27,19 @@ function encode(vals: number[], scale: number): ArrayBuffer {
 const traj = decodeTraj(meta, encode([...ca, ...lig], 100))
 
 describe('decodeTraj', () => {
+  it('reconstructs both signed delta streams without rounding drift or mixing coordinates', () => {
+    const raw = new Int16Array(encode([...ca, ...lig], 100))
+    const packed = new Uint8Array(raw.byteLength)
+    for (let i=0;i<raw.length;i++) {
+      const prev = i<9 || (i>=18 && i<24) ? 0 : raw[i-(i<18?9:6)]
+      const diff=raw[i]-prev
+      packed[i]=diff
+      packed[i+raw.length]=diff>>8
+    }
+    const result=decodeTraj(meta,packed.buffer,true)
+    expect(result.ca).toEqual(traj.ca)
+    expect(result.lig).toEqual(traj.lig)
+  })
   it('splits the buffer into C-alpha and ligand coordinates in Angstrom', () => {
     Array.from(traj.ca).forEach((v, i) => expect(v).toBeCloseTo(ca[i], 5))
     Array.from(traj.lig).forEach((v, i) => expect(v).toBeCloseTo(lig[i], 5))

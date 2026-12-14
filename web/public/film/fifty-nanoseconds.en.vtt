@@ -1,0 +1,107 @@
+WEBVTT
+
+00:00:00.500 --> 00:00:03.233
+Fifty billionths of a second.
+
+00:00:03.233 --> 00:00:08.367
+That’s how long I followed this molecule
+in a computer simulation.
+
+00:00:08.367 --> 00:00:12.233
+I built GeneTropica in Jakarta
+to explore a question.
+
+00:00:12.233 --> 00:00:18.100
+Could a medicine approved for one illness
+help fight a tropical disease like dengue?
+
+00:00:18.100 --> 00:00:22.400
+I started with 100 compounds
+and six protein structures.
+
+00:00:22.400 --> 00:00:26.367
+See the folds in this protein?
+They leave little pockets.
+
+00:00:26.367 --> 00:00:32.333
+A program tested how a molecule might fit
+in a pocket. That’s called docking.
+
+00:00:32.333 --> 00:00:36.633
+It could score 99 compounds
+against all six structures.
+
+00:00:36.633 --> 00:00:39.533
+That gave me 594 pairs.
+
+00:00:39.533 --> 00:00:42.567
+But how much could I trust those scores?
+
+00:00:42.567 --> 00:00:48.133
+Could they pick out compounds
+known to block a dengue virus protein?
+
+00:00:48.133 --> 00:00:51.967
+In that test, the scores did
+about as well as guessing.
+
+00:00:51.967 --> 00:00:57.167
+So I asked a different question.
+What happens when the molecules can move?
+
+00:00:57.167 --> 00:01:03.067
+I placed three drugs, one at a time,
+in virtual water away from the protein.
+
+00:01:03.067 --> 00:01:06.167
+Then I used molecular dynamics.
+
+00:01:06.167 --> 00:01:09.933
+Look at one atom.
+Its neighbours push and pull on it.
+
+00:01:09.933 --> 00:01:15.300
+The computer adds up those forces
+to predict how the atom’s motion changes.
+
+00:01:15.300 --> 00:01:19.033
+It does this millions of times
+for every atom.
+
+00:01:19.033 --> 00:01:22.067
+I saved snapshots along the way.
+
+00:01:22.067 --> 00:01:26.200
+Here’s one of those sequences.
+Watch the molecule in gold.
+
+00:01:26.200 --> 00:01:29.667
+It comes close, drifts away,
+then comes back.
+
+00:01:29.667 --> 00:01:33.767
+About three nanoseconds in,
+it settles near the protein.
+
+00:01:33.767 --> 00:01:38.067
+I tracked the smallest gap for each drug.
+
+00:01:38.067 --> 00:01:40.967
+The lower the line, the closer they came.
+
+00:01:40.967 --> 00:01:43.333
+Two drugs stayed close.
+
+00:01:43.333 --> 00:01:47.100
+The third made contact but didn’t settle.
+
+00:01:47.100 --> 00:01:49.600
+Staying close is a clue.
+
+00:01:49.600 --> 00:01:54.900
+We need lab tests and clinical trials
+to know if a drug can help people.
+
+00:01:54.900 --> 00:01:59.367
+Explore the evidence for yourself
+at genetropica.com.

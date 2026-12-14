@@ -64,7 +64,7 @@ export interface DengueLiterature {
   drugs: Record<string, DengueRef[]>
 }
 
-export interface Contact { res: string; num: string; chain: string; type: string; dist: number }
+export interface Contact { res: string; num: number | string; chain: string; type: string; dist: number }
 export interface BindingData { contacts: Contact[] }
 export type BindingIndex = Record<string, string[]>
 
