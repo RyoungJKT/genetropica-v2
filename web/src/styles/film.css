@@ -65,19 +65,30 @@
 }
 .film-label {
   display: flex;
-  align-items: center;
-  gap: 16px;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 0.75em;
   font: 600 12px/1.5 var(--sans);
   letter-spacing: 0.185em;
   text-transform: uppercase;
   color: #ffce83;
 }
-.film-label::before {
-  content: '';
-  height: 1px;
-  width: 40px;
-  background: currentColor;
-  flex: none;
+.film-byline {
+  font-size: 1.2em;
+  font-weight: 400;
+  letter-spacing: normal;
+  text-transform: none;
+  white-space: nowrap;
+}
+.film-byline a {
+  color: inherit;
+  font-weight: 550;
+  text-decoration-color: #ffce8380;
+  text-underline-offset: 0.22em;
+}
+.film-byline a:is(:hover, :focus-visible) {
+  color: white;
+  text-decoration-color: currentColor;
 }
 .film-copy h1 {
   margin: clamp(29px, 4svh, 56px) 0 0;
@@ -411,11 +422,7 @@
   .film-label {
     font-size: 10px;
     letter-spacing: 0.165em;
-    gap: 12px;
     text-shadow: 0 1px 6px #000;
-  }
-  .film-label::before {
-    width: 28px;
   }
   .film-copy h1 {
     font-size: clamp(58px, 16.9vw, 94px);
