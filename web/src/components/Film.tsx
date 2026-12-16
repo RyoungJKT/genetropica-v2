@@ -409,7 +409,15 @@ export function Film() {
       <section className="cinema" id="hero" aria-labelledby="film-heading">
         <div className="wrap film-lead">
           <div className="film-copy">
-            <div className="film-label">{id ? 'Riset alih fungsi obat' : 'Drug repurposing research'}</div>
+            <div className="film-label">
+              <span>{id ? 'Riset alih fungsi obat' : 'Drug repurposing research'}</span>{' '}
+              <span className="film-byline">
+                {id ? 'oleh' : 'by'}{' '}
+                <a href="https://www.russellyoung.id" target="_blank" rel="noopener">
+                  Russell Young
+                </a>
+              </span>
+            </div>
             <h1 id="film-heading">
               {id ? 'Lima Puluh' : 'Fifty'} <em>{id ? 'Nanodetik' : 'Nanoseconds'}</em>
             </h1>
