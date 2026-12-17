@@ -385,20 +385,41 @@
     gap: 7px;
   }
 }
+@media (max-width: 760px), (pointer: coarse) and (max-height: 540px) {
+  .motion-control {
+    right: var(--gutter);
+    top: calc(var(--mast-h) + 17px);
+    bottom: auto;
+  }
+}
 @media (max-width: 760px) {
+  .motion-control {
+    width: 36px;
+    height: 36px;
+  }
   .cinema {
     --rail: 0px;
     min-height: min(100svh, 925px);
     padding-top: var(--mast-h);
   }
   .film-art {
+    --poster-y: 53%;
     height: clamp(383px, 85vw, 540px);
+    overflow: hidden;
   }
   .film-art img {
-    object-position: 55% 53%;
+    object-position: 55% var(--poster-y);
   }
   .film-art video {
-    object-position: 100% 50%;
+    /* Match the poster crop (874 × 930 at 854, 24 in the 1728 × 1080 master)
+       so the transition to motion keeps the molecule in place. */
+    width: calc(100% * 1728 / 874);
+    height: calc(100% * 1080 / 930);
+    left: auto;
+    top: calc(-100% * 24 / 930);
+    object-position:
+      calc((854 * 100% + 874 * 55%) / 1728)
+      calc((24 * 100% + 930 * var(--poster-y)) / 1080);
   }
   .film-art::after {
     background: linear-gradient(
@@ -444,12 +465,6 @@
   }
   .watch {
     gap: 10px;
-  }
-  .motion-control {
-    right: var(--gutter);
-    top: calc(var(--mast-h) + 17px);
-    width: 36px;
-    height: 36px;
   }
   .chapter-strip {
     padding-block: 25px 32px;
@@ -502,8 +517,8 @@
   .chapter-strip .chapter-link {
     gap: 9px;
   }
-  .film-art img {
-    object-position: 55% 48%;
+  .film-art {
+    --poster-y: 48%;
   }
   .film-lead {
     padding-bottom: 30px;
