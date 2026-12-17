@@ -165,10 +165,22 @@ function FilmControls({
   )
 }
 
+const compactScreen = '(max-width: 760px), (pointer: coarse)'
+
+function playOverture(video: HTMLVideoElement) {
+  // Both encodes have the same framing. Keep one source across rotations.
+  video.muted = true
+  if (!video.hasAttribute('src')) {
+    video.src = media + (window.matchMedia(compactScreen).matches ? 'overture-mobile.mp4' : 'overture.mp4')
+  }
+  // If autoplay is blocked, the cover and play button remain available.
+  void video.play().catch(() => {})
+}
+
 function Overture({ blocked }: { blocked: boolean }) {
   const bg = useRef<HTMLVideoElement>(null)
   const [running, setRunning] = useState(false)
-  const [allowMotion, setAllowed] = useState<boolean | null>(null)
+  const preference = useRef<boolean | null>(null)
   const { loc } = useT()
   const label = running
     ? loc === 'id'
@@ -180,29 +192,26 @@ function Overture({ blocked }: { blocked: boolean }) {
   useEffect(() => {
     const video = bg.current!
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
-    const small = window.matchMedia('(max-width: 760px)')
+    const compact = window.matchMedia(compactScreen)
     const connection = (navigator as Navigator & {
       connection?: { saveData?: boolean; effectiveType?: string; downlink?: number }
     }).connection
-    // A high round-trip time alone can result in a 3G rating. The loop uses
-    // about 1 Mbit/s, so also check throughput before disabling autoplay.
+    // The phone loop needs about 0.33 Mbit/s, compared with 1 Mbit/s on desktop.
     const limited =
       connection?.saveData ||
       ['slow-2g', '2g'].includes(connection?.effectiveType ?? '') ||
-      (connection?.effectiveType === '3g' && (connection.downlink ?? 0) < 1.5)
+      (connection?.effectiveType === '3g' && (connection.downlink ?? 0) < (compact.matches ? 0.5 : 1.5))
     let visible = false
     // Fetch the silent loop only after the first screen is ready. A deliberate
     // press of the motion control always takes priority over automatic playback.
     let ready = document.readyState === 'complete'
     function sync() {
-      const enabled = allowMotion ?? (ready && !reduced.matches && !small.matches && !limited)
+      const enabled = preference.current ?? (ready && !reduced.matches && !limited)
       if (!enabled || !visible || blocked || document.hidden) {
         video.pause()
         return
       }
-      if (!video.hasAttribute('src')) video.src = media + 'overture.mp4'
-      video.muted = true
-      void video.play().catch(() => setRunning(false))
+      if (video.paused) playOverture(video)
     }
     function loaded() {
       ready = true
@@ -216,19 +225,26 @@ function Overture({ blocked }: { blocked: boolean }) {
       },
       { threshold: 0.16 },
     )
-    observer.observe(video)
+    // The video itself extends beyond the visible crop on a phone.
+    observer.observe(video.parentElement!)
     reduced.addEventListener('change', sync)
-    small.addEventListener('change', sync)
     document.addEventListener('visibilitychange', sync)
     return () => {
       observer.disconnect()
       window.removeEventListener('load', loaded)
       reduced.removeEventListener('change', sync)
-      small.removeEventListener('change', sync)
       document.removeEventListener('visibilitychange', sync)
       video.pause()
     }
-  }, [allowMotion, blocked])
+  }, [blocked])
+
+  function toggleMotion() {
+    const video = bg.current!
+    preference.current = !running
+    // Call play within the tap so Safari can honor the user's gesture.
+    if (running) video.pause()
+    else playOverture(video)
+  }
   return (
     <>
       <div className="film-art" aria-hidden="true">
@@ -257,7 +273,7 @@ function Overture({ blocked }: { blocked: boolean }) {
         type="button"
         title={label}
         aria-label={label}
-        onClick={() => setAllowed(!running)}
+        onClick={toggleMotion}
       >
         {running ? (
           <Pause />
