@@ -214,7 +214,7 @@ export const ID: Record<string, string> = {
   "The drug-like badge marks candidates in the 250 to 600 Da range.": "Lencana mirip obat menandai kandidat dalam rentang 250 hingga 600 Da.",
   "The NS5 result": "Hasil untuk NS5",
   "The search box for this run sat off the catalytic site, and two of the eight inhibitors had no matched decoys. Kept for reference.": "Kotak pencarian pada pengujian ini tidak berada di situs katalitik, dan dua dari delapan inhibitor tidak memiliki senyawa umpan padanan. Disimpan sebagai rujukan.",
-  "This page documents the evaluation of GeneTropica’s screening workflow, the methodological issues identified during an audit, and the subsequent corrections. The current evaluation appears first. Earlier evaluations are retained below with explanations of why they were withdrawn.": "Halaman ini mendokumentasikan evaluasi alur kerja penapisan GeneTropica, masalah metodologis yang ditemukan selama audit, dan perbaikan yang dilakukan sesudahnya. Evaluasi terkini ditampilkan lebih dulu. Evaluasi sebelumnya tetap disertakan di bawah beserta penjelasan mengapa evaluasi tersebut ditarik.",
+  "This page documents the evaluation of GeneTropica’s screening workflow, the methodological issues identified during an audit, and the subsequent corrections.": "Halaman ini mendokumentasikan evaluasi alur kerja penapisan GeneTropica, masalah metodologis yang ditemukan selama audit, dan perbaikan yang dilakukan sesudahnya.",
   "To address these findings, I rebuilt the benchmark around the 4V0R chain A catalytic site with its magnesium ion retained and added checks that stop the workflow when the intended binding site is not properly represented. I also required complete, balanced decoy matching across all eight NS5 inhibitors (10 property-matched decoys each) and reported a 95% confidence interval alongside the ROC-AUC.": "Untuk menindaklanjuti temuan ini, saya menyusun ulang tolok ukur dengan berfokus pada situs katalitik rantai A dari struktur 4V0R dan tetap mempertahankan ion magnesiumnya. Saya juga menambahkan pemeriksaan yang menghentikan alur kerja jika situs pengikatan yang dituju tidak terwakili dengan benar. Saya mensyaratkan pemadanan senyawa umpan yang lengkap dan seimbang untuk kedelapan inhibitor NS5 (masing-masing 10 senyawa umpan dengan sifat yang sepadan) serta melaporkan interval kepercayaan 95% bersama nilai ROC-AUC.",
   "identity": "identitas",
   "Indication": "Indikasi",
@@ -509,7 +509,6 @@ export const ID: Record<string, string> = {
   "No matching drugs.": "Tidak ada obat yang cocok.",
   "Loading...": "Memuat...",
   "Simulation design": "Desain simulasi",
-  "Earlier evaluations": "Evaluasi terdahulu",
   "Bar height shows the conservation grade from 1 to 9. Triangles mark catalytic residues.": "Tinggi batang menunjukkan tingkat konservasi dari 1 sampai 9. Segitiga menandai residu katalitik.",
   "Conserved residues": "Residu terkonservasi",
 }
