@@ -554,9 +554,8 @@ five drug-likeness filters and two absorption models:
   and **{score4plus}** scored 4 or above, representing the strongest
   candidates for further investigation.
 
-Overall, the repurposing library demonstrates favourable ADMET
-characteristics, which is expected given that these are approved drugs
-with established pharmacokinetic profiles. The BOILED-Egg analysis
+The library includes approved medicines and investigational drugs.
+These predictions cannot establish safety for a new use. The BOILED-Egg analysis
 highlights candidates with optimal absorption and distribution
 properties for the intended therapeutic targets.
 """)

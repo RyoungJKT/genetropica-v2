@@ -31,7 +31,7 @@ export default function Overview() {
         {summary && (
           <StatStrip
             items={[
-              { num: summary.drugs, label: t('Drugs screened') },
+              { num: summary.drugs, label: t('Compounds screened') },
               { num: summary.targets, label: t('Protein targets') },
               { num: summary.diseases, label: t('Diseases') },
               { num: summary.docking_runs, label: t('Docking runs') },

@@ -2,7 +2,7 @@ import { Reveal } from './Reveal'
 import { useT } from '../i18n'
 
 const STEPS = [
-  { n: '1', h: 'Start with medicines with human data', p: 'Begin with 100 medicines that are approved or in clinical trials. Their existing human data can inform, but not establish, safety for a new use.', chip: 'Approved & clinical-stage library' },
+  { n: '1', h: 'Select the compounds', p: 'The study included approved medicines and investigational drugs. Data from earlier studies can inform safety assessments for a new use.', chip: '100 compounds' },
   { n: '2', h: 'Simulate target binding', p: 'For each compound, estimate binding affinity to a pathogen protein using molecular docking and MD. Stronger predicted binding helps prioritize candidates, though experimental validation is required.', chip: 'AutoDock Vina, 50 ns MD' },
   { n: '3', h: 'Rank the realistic ones', p: 'Score every candidate two ways to reduce ranking bias. Use computed drug likeness and liability flags to prioritize classes for scientific review.', chip: 'Dual-metric ranking' },
 ]

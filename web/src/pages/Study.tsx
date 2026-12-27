@@ -255,8 +255,8 @@ export default function Study() {
                 <h3>{l('Compound library', 'Pustaka senyawa')}</h3>
                 <p>
                   {l(
-                    'The library included approved medicines and compounds in clinical trials. One compound, auranofin, contains gold and could not be scored by the docking software.',
-                    'Pustaka ini mencakup obat yang telah disetujui serta senyawa dalam uji klinis. Satu senyawa, auranofin, mengandung emas sehingga perangkat lunak docking tidak dapat memberikan skor.',
+                    'The library included both approved medicines and investigational drugs. One compound, auranofin, contains gold and could not be scored by the docking software.',
+                    'Pustaka ini mencakup obat yang telah mendapat izin edar dan obat eksperimental. Satu senyawa, auranofin, mengandung emas sehingga perangkat lunak docking tidak dapat memberikan skor.',
                   )}
                 </p>
               </div>

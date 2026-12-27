@@ -1,12 +1,12 @@
 # GeneTropica
 
-A computational drug repurposing platform I built to identify existing FDA-approved drugs that may be effective against neglected tropical diseases prevalent in Indonesia — primarily dengue, chikungunya, and leptospirosis.
+I built GeneTropica to explore whether existing compounds could be repurposed for dengue, chikungunya, and leptospirosis in Indonesia.
 
 **Live dashboard:** [genetropica-production.up.railway.app](https://genetropica-production.up.railway.app/)
 
 ## Why This Project
 
-Neglected tropical diseases affect millions of people across Southeast Asia, yet drug development for these conditions is severely underfunded. Drug repurposing offers a faster, cheaper path: instead of developing new molecules from scratch, I screen existing FDA-approved drugs against disease protein targets to find new therapeutic uses.
+Neglected tropical diseases affect millions of people across Southeast Asia, yet drug development for these conditions is severely underfunded. I screened a library of 100 compounds, including approved medicines and investigational drugs, against six protein targets.
 
 ## Screenshots
 
@@ -37,7 +37,7 @@ The dashboard will be available at `http://localhost:8501`.
 GeneTropica implements a five-stage hybrid pipeline:
 
 ```
- 1. Data Acquisition     Gather FDA-approved drug structures and protein targets
+ 1. Data Acquisition     Gather compound structures and protein targets
          |
  2. Structure Prediction Use ESMFold/ColabFold for targets without crystal structures
          |
@@ -50,9 +50,9 @@ GeneTropica implements a five-stage hybrid pipeline:
 
 ### Key numbers
 
-- **100** FDA-approved drugs screened (18 hypothesis-driven categories)
+- **100** compounds screened (18 hypothesis-driven categories)
 - **6** protein targets across 3 diseases
-- **~1,780** docking poses (100 drugs x 6 targets, 3 poses each)
+- **~1,780** docking poses (100 compounds x 6 targets, 3 poses each)
 - **4** ADMET safety criteria evaluated per drug
 - Ranking: dual-metric (raw Vina + ligand efficiency) over drug-like candidates
 

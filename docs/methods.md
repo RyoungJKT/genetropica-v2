@@ -2,7 +2,7 @@
 
 ## Overview
 
-I built GeneTropica as a computational drug repurposing platform targeting neglected tropical diseases prevalent in Indonesia: dengue, chikungunya, and leptospirosis. The platform screens 100 FDA-approved drugs against 6 disease protein targets using a five-stage hybrid pipeline that combines physics-based molecular docking with a machine-learning activity prior, ADMET safety profiling, and automated PubMed literature search.
+I built GeneTropica as a computational drug repurposing platform targeting neglected tropical diseases prevalent in Indonesia: dengue, chikungunya, and leptospirosis. The platform screens 100 compounds against six protein targets using a five-stage hybrid pipeline that combines physics-based molecular docking with a machine-learning activity prior, ADMET safety profiling, and automated PubMed literature search.
 
 This document describes the full technical methodology in sufficient detail for reproducibility.
 
@@ -12,7 +12,7 @@ This document describes the full technical methodology in sufficient detail for 
 
 ### Drug Library
 
-I assembled a curated library of 100 FDA-approved drugs organized into 18 hypothesis-driven categories (positive controls, negative controls, and mechanism-based sets), with structures and properties from DrugBank and PubChem. The selection prioritizes drugs with favorable safety records and oral bioavailability, since repurposing candidates with existing clinical data face lower regulatory barriers.
+I assembled a library of 100 compounds, including approved medicines and investigational drugs. I obtained structures and properties from DrugBank and PubChem and grouped the compounds into 18 hypothesis-driven categories (positive controls, negative controls, and mechanism-based sets). The selection prioritizes drugs with favorable safety records and oral bioavailability, since repurposing candidates with existing clinical data face lower regulatory barriers.
 
 **Processing steps:**
 1. Download SDF/MOL2 3D conformers from ZINC15
@@ -74,7 +74,7 @@ Each docking run produces:
 - 3D coordinates of the docked pose (PDBQT)
 - Protein-ligand interaction fingerprint
 
-**Total:** ~1,780 docking poses (100 drugs x 6 targets, 3 poses each; 594 of 600 drug-target pairs completed, 6 auranofin runs failed on its gold atom)
+**Total:** ~1,780 docking poses (100 compounds x 6 targets, 3 poses each; 594 of 600 drug-target pairs completed, 6 auranofin runs failed on its gold atom)
 
 ---
 

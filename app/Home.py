@@ -56,10 +56,9 @@ Neglected tropical diseases (NTDs) affect over **1 billion people** worldwide, w
 Indonesia bearing a disproportionate burden of dengue, chikungunya, and leptospirosis.
 Despite this, drug development for NTDs is severely underfunded.
 
-**GeneTropica** takes a different approach: instead of developing new molecules from
-scratch, this platform screens a curated library of 100 **existing FDA-approved drugs** against
-disease protein targets to find new therapeutic uses, a strategy called
-**drug repurposing**.
+**GeneTropica** explores whether existing compounds could have new uses, a strategy called
+**drug repurposing**. The **100 compounds** in the library include approved medicines
+and investigational drugs.
 """)
 
 st.divider()
@@ -70,8 +69,8 @@ with col1:
     st.markdown("#### 🎯 6 Protein Targets")
     st.markdown("Across 3 neglected tropical diseases prevalent in Indonesia")
 with col2:
-    st.markdown("#### 💊 100 Drug Candidates")
-    st.markdown("FDA-approved drugs screened for repurposing potential")
+    st.markdown("#### 💊 100 Compounds")
+    st.markdown("Screened for potential new uses")
 with col3:
     st.markdown("#### 🔬 7-Stage Pipeline")
     st.markdown(

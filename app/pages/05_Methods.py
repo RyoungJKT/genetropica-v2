@@ -45,7 +45,7 @@ st.markdown(
 
 # Build pipeline flowchart using Plotly scatter + annotations
 _stages = [
-    ("Data Acquisition", "Gather FDA-approved drug\nstructures and protein\ntargets from public databases"),
+    ("Data Acquisition", "Gather compound\nstructures and protein\ntargets from public databases"),
     ("Structure Prediction", "Predict 3D protein structures\nusing ESMFold where crystal\nstructures are unavailable"),
     ("Molecular Docking", "Simulate drug-protein binding\nwith AutoDock Vina to estimate\nbinding affinity (kcal/mol)"),
     ("AI Scoring & Filtering", "ML rescoring (Random Forest),\nADMET safety profiling,\nPubMed NLP literature mining"),
@@ -116,7 +116,7 @@ with st.expander("Stage 1, Data Acquisition"):
 **Input:** Drug names, disease protein identifiers
 
 **Process:**
-- Query DrugBank and ZINC15 for FDA-approved drug 3D structures (SDF/MOL2)
+- Query DrugBank and ZINC15 for 3D structures of the compounds (SDF/MOL2)
 - Convert to PDBQT format using Open Babel for Vina compatibility
 - Download protein structures from RCSB PDB (experimental X-ray/cryo-EM)
 - Retrieve sequence and functional annotations from UniProt
@@ -215,7 +215,7 @@ data_sources = {
         "https://pubmed.ncbi.nlm.nih.gov",
     ],
     "Data Retrieved": [
-        "FDA-approved drug structures, indications, SMILES",
+        "Compound structures, indications, SMILES",
         "3D conformers for docking (SDF format)",
         "Molecular properties, cross-references",
         "Experimental protein structures (PDB format)",

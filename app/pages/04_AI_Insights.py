@@ -309,9 +309,9 @@ The scoring function accounts for:
 - **Receptors:** PDB structures cleaned and converted to PDBQT via Open Babel
 - **Ligands:** 3D conformers generated with RDKit ETKDG, optimised with MMFF94/UFF
 
-Each of our 100 FDA-approved drugs was docked against all 6 protein
-targets (594 of 600 runs completed, excluding auranofin which contains
-a gold atom unsupported by Vina).
+The screen included 100 compounds and six protein targets. Vina returned
+scores for 99 compounds across all six targets (594 of 600 runs).
+It could not score auranofin because the compound contains gold.
 """)
 
 with st.expander("Machine Learning Rescoring"):
@@ -352,9 +352,8 @@ descriptors computed directly from each drug's SMILES structure:
 | **Oral Bioavailability** | Veber's rules (TPSA, rotatable bonds, LogP) | Score ≥ 0.5 |
 
 A drug must pass **all four** criteria to receive an overall ADMET pass.
-Since we use existing FDA-approved drugs, most already have favorable
-ADMET profiles, but repurposing for a new indication may reveal
-different safety considerations.
+These computational estimates cannot establish safety for a new use,
+even for medicines already approved for another condition.
 """)
 
 with st.expander("Literature Search (PubMed E-utilities)"):

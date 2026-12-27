@@ -39,7 +39,7 @@ from src.utils.db import get_drug_details, get_drug_literature, get_drugs_for_ta
 # ─────────────────────────────────────────────────────────────
 st.title("Drug Candidate Explorer")
 st.markdown(
-    "Browse, filter, and compare FDA-approved drug candidates screened "
+    "Browse, filter, and compare compounds screened "
     "against neglected tropical disease protein targets."
 )
 

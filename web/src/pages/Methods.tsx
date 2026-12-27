@@ -50,7 +50,7 @@ export default function Methods() {
       <div className="methods-head">
         <p className="lede">
           {t(
-            'How the screen was run. 100 approved or clinical-stage drugs were screened against six targets. 99 docked successfully (auranofin contains a gold atom that AutoDock Vina cannot model), giving 594 docking runs, which were rescored with a machine-learning prior and filtered for drug-likeness.',
+            'GeneTropica screened 100 compounds against six protein targets. AutoDock Vina produced scores for 99 compounds across all six targets, yielding 594 docking results. It could not score auranofin because the compound contains gold. The results were rescored with a machine-learning prior and filtered for drug-likeness.',
           )}
         </p>
         <StudyDiagram trace={md.series.dasabuvir.mindist} />
