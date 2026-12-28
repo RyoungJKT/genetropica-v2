@@ -207,8 +207,8 @@ export default function Study() {
                 </p>
                 <p>
                   {l(
-                    'The study compared 100 compounds across six protein structures. The rankings changed when the analysis accounted for molecular size. A separate test on one dengue protein found that docking scores performed close to chance.',
-                    'Studi ini membandingkan 100 senyawa terhadap enam struktur protein. Peringkat berubah ketika ukuran molekul diperhitungkan. Dalam pengujian terpisah pada satu protein dengue, skor docking mendekati hasil tebakan acak.',
+                    'The study compared 100 drugs across six protein structures. The rankings changed when the analysis accounted for molecular size. A separate test on one dengue protein found that docking scores performed close to chance.',
+                    'Studi ini membandingkan 100 obat terhadap enam struktur protein. Peringkat berubah ketika ukuran molekul diperhitungkan. Dalam pengujian terpisah pada satu protein dengue, skor docking mendekati hasil tebakan acak.',
                   )}
                 </p>
                 <p>
