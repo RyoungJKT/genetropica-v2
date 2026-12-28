@@ -390,13 +390,13 @@ export default function Study() {
                 <p>
                   {loc === 'id' ? (
                     <>
-                      Saya membuat GeneTropica.com untuk menapis <strong>pustaka berisi 100 senyawa</strong> terhadap{' '}
+                      Saya membuat GeneTropica.com untuk menapis <strong>pustaka berisi 100 obat</strong> terhadap{' '}
                       <strong>tiga protein virus dengue</strong> menggunakan <strong>docking molekuler</strong> dan
                       pembelajaran mesin.
                     </>
                   ) : (
                     <>
-                      I built GeneTropica.com to screen <strong>a library of 100 compounds</strong> against{' '}
+                      I built GeneTropica.com to screen <strong>a library of 100 drugs</strong> against{' '}
                       <strong>three dengue virus proteins</strong> using <strong>molecular docking</strong> and machine
                       learning.
                     </>
