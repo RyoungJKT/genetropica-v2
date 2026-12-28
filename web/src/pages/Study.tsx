@@ -388,9 +388,18 @@ export default function Study() {
             <div className="spread">
               <div>
                 <p>
-                  {l(
-                    'I created GeneTropica to explore a question that matters here in Indonesia. Could medicines already approved for one illness help fight neglected tropical diseases?',
-                    'Saya membuat GeneTropica untuk menelusuri sebuah pertanyaan yang penting bagi kita di Indonesia. Bisakah obat yang sudah disetujui untuk mengobati satu penyakit juga membantu melawan penyakit tropis terabaikan?',
+                  {loc === 'id' ? (
+                    <>
+                      Saya membuat GeneTropica.com untuk menapis <strong>pustaka berisi 100 senyawa</strong> terhadap{' '}
+                      <strong>tiga protein virus dengue</strong> menggunakan <strong>docking molekuler</strong> dan
+                      pembelajaran mesin.
+                    </>
+                  ) : (
+                    <>
+                      I built GeneTropica.com to screen <strong>a library of 100 compounds</strong> against{' '}
+                      <strong>three dengue virus proteins</strong> using <strong>molecular docking</strong> and machine
+                      learning.
+                    </>
                   )}
                 </p>
                 <p>
